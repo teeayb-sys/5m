@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AYB 5M WBS Planner &amp; Tracker - บริษัท อยุธยา สร้างบ้าน จำกัด (FM-21-COR)</title>
+    <!-- Google Fonts: Sarabun, Prompt & Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for S-Curve -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS for Excel/CSV Import & Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'Noto Sans Thai', 'sans-serif'],
+                        heading: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0f2942',
+                            slate: '#1e3a5f',
+                            accent: '#f97316',
+                            accentLight: '#ffedd5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
+        }
+        /* Exact FM-21-COR Form Styling */
+        .fm21-paper {
+            background: #ffffff;
+            color: #0f172a;
+            border: 1.5px solid #334155;
+        }
+        .fm21-grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .fm21-grid th, .fm21-grid td {
+            border: 1px solid #475569;
+            padding: 4px 6px;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+        .fm21-grid thead th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: #0f2942;
+            text-align: center;
+        }
+        .fm21-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-size: 12px;
+            color: inherit;
+        }
+        .fm21-input:focus {
+            outline: 1.5px solid #f97316;
+            background-color: #fff7ed;
+            border-radius: 2px;
+        }
+        .tab-active {
+            border-bottom: 3px solid #f97316;
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11px;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .fm21-input {
+                border: none !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0 no-print">
+        <div class="bg-brand-navy text-white px-5 py-3 rounded-xl shadow-lg border-l-4 border-brand-accent flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-brand-accent text-lg"></i>
+            <span id="toast-msg" class="text-sm font-medium">บันทึกข้อมูลเรียบร้อย</span>
+        </div>
+    </div>
+
+    <!-- Header & Navigation Bar -->
+    <header class="bg-brand-navy text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-brand-accent flex items-center justify-center shadow-inner shrink-0">
+                        <i class="fa-solid fa-helmet-safety text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-wide leading-tight">AYB 5M WBS Planner &amp; Tracker</h1>
+                        <p class="text-xs text-slate-300">บริษัท อยุธยา สร้างบ้าน จำกัด (AYB Resort House) | มาตรฐาน FM-21-COR (88 WBS)</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openImportModal()" class="px-3 py-2 rounded-lg bg-brand-accent hover:bg-orange-600 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-file-import"></i> นำเข้า 88 WBS (Excel/CSV)
+                    </button>
+                    <button onclick="download88WBSTemplate()" class="px-3 py-2 rounded-lg bg-brand-slate hover:bg-slate-600 text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-slate-600">
+                        <i class="fa-solid fa-file-arrow-down text-sky-400"></i> โหลด Template 88 WBS
+                    </button>
+                    <button onclick="exportAllToExcel()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs sm:text-sm font-medium transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i> ส่งออก Excel
+                    </button>
+                    <button onclick="saveToLocalStorage(true)" class="px-3 py-2 rounded-lg bg-brand-slate hover:bg-slate-600 text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-slate-600">
+                        <i class="fa-solid fa-floppy-disk text-amber-300"></i> บันทึก
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex overflow-x-auto border-t border-slate-700/80 -mb-px">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab tab-active px-4 py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2 transition hover:bg-white/5">
+                    <i class="fa-solid fa-chart-line"></i> แผนงานหลัก &amp; S-Curve
+                </button>
+                <button onclick="switchTab('queue')" id="tab-queue" class="nav-tab px-4 py-3 text-sm font-medium text-slate-300 whitespace-nowrap flex items-center gap-2 transition hover:bg-white/5 hover:text-white">
+                    <i class="fa-solid fa-layer-group"></i> คิววางแผน 88 WBS
+                    <span id="queue-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-brand-accent text-white font-bold">0</span>
+                </button>
+                <button onclick="switchTab('fm21')" id="tab-fm21" class="nav-tab px-4 py-3 text-sm font-medium text-slate-300 whitespace-nowrap flex items-center gap-2 transition hover:bg-white/5 hover:text-white">
+                    <i class="fa-solid fa-clipboard-list"></i> แบบฟอร์ม FM-21-COR
+                </button>
+                <button onclick="switchTab('dispatch')" id="tab-dispatch" class="nav-tab px-4 py-3 text-sm font-medium text-slate-300 whitespace-nowrap flex items-center gap-2 transition hover:bg-white/5 hover:text-white">
+                    <i class="fa-solid fa-truck-fast"></i> สั่งงาน &amp; จัดเตรียม (Work Order)
+                </button>
+                <button onclick="switchTab('tracking')" id="tab-tracking" class="nav-tab px-4 py-3 text-sm font-medium text-slate-300 whitespace-nowrap flex items-center gap-2 transition hover:bg-white/5 hover:text-white">
+                    <i class="fa-solid fa-list-check"></i> ติดตามผลหน้างาน (Tracking)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ================= TAB 1: ACTIVE PLAN DASHBOARD ================= -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-navy flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">WBS ในแผนงานหลัก</p>
+                        <p id="kpi-active-wbs" class="text-2xl font-bold font-heading text-brand-navy">0</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-500 font-medium">งบประมาณตามแผน (5M)</p>
+                        <p id="kpi-plan-cost" class="text-lg font-bold font-heading text-indigo-900 truncate">฿0</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-slate-500 font-medium">ต้นทุนจริงที่ใช้ไป</p>
+                        <p id="kpi-actual-cost" class="text-lg font-bold font-heading text-emerald-800 truncate">฿0</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-orange-50 text-brand-accent flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-bars-progress"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">% แผน vs % จริง</p>
+                        <p id="kpi-progress" class="text-lg font-bold font-heading text-slate-800">0% / 0%</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">เสี่ยงล่าช้า / 5M ไม่พร้อม</p>
+                        <p id="kpi-risk-count" class="text-2xl font-bold font-heading text-rose-600">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S-Curve & 5M Readiness -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-brand-navy">กราฟ S-Curve เปรียบเทียบแผนงาน (Planned) vs ผลงานจริง (Actual)</h2>
+                            <p class="text-xs text-slate-500">คำนวณจากสัดส่วนมูลค่าและ % ความคืบหน้าของ WBS ในแผนงานหลัก</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-orange-50 text-brand-accent text-xs font-semibold">S-Curve</span>
+                    </div>
+                    <div class="relative h-64 sm:h-72 w-full">
+                        <canvas id="scurveChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-brand-navy mb-1">ความพร้อม 5M ในแผนงานหลัก</h2>
+                        <p class="text-xs text-slate-500 mb-4">สัดส่วน WBS ที่พร้อมดำเนินการในแต่ละด้าน</p>
+                        <div id="readiness-bars" class="space-y-3.5"></div>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="text-slate-500">จัดเก็บอัตโนมัติในเครื่อง</span>
+                        <button onclick="resetToDemo()" class="text-rose-600 hover:underline font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i> รีเซ็ตข้อมูลเริ่มต้น
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Schedule Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-brand-navy">ตารางแผนงาน WBS ที่เปิดใช้งาน (Active Schedule)</h2>
+                        <p class="text-xs text-slate-500">คลิก "เปิด FM-21-COR" เพื่อดู/แก้ไขแบบฟอร์มตามมาตรฐานบริษัท</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input id="filter-search" oninput="renderDashboard()" type="text" placeholder="ค้นหารหัส หรือ ชื่อ WBS..." class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent/50 w-48 sm:w-56">
+                        <select id="filter-category" onchange="renderDashboard()" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent/50">
+                            <option value="">ทุกหมวดงาน</option>
+                            <option value="งานโครงสร้าง">งานโครงสร้าง</option>
+                            <option value="งานสถาปัตยกรรม">งานสถาปัตยกรรม</option>
+                            <option value="งานระบบ">งานระบบ</option>
+                        </select>
+                        <select id="filter-status" onchange="renderDashboard()" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent/50">
+                            <option value="">ทุกสถานะ</option>
+                            <option value="กำลังทำ">กำลังทำ</option>
+                            <option value="รอเตรียม">รอเตรียม</option>
+                            <option value="เสี่ยงล่าช้า">เสี่ยงล่าช้า</option>
+                            <option value="เสร็จแล้ว">เสร็จแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">WBS</th>
+                                <th class="py-3 px-4">ชื่อรายการงาน (WBS)</th>
+                                <th class="py-3 px-4">หมวดงาน</th>
+                                <th class="py-3 px-4 text-center">แผนเริ่ม - จบ</th>
+                                <th class="py-3 px-4 text-center">ทำจริงเริ่ม - จบ</th>
+                                <th class="py-3 px-4 text-center">% แผน / จริง</th>
+                                <th class="py-3 px-4 text-right">งบ 5M (บาท)</th>
+                                <th class="py-3 px-4 text-center">สถานะ</th>
+                                <th class="py-3 px-4 text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="master-schedule-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: 88 WBS PLANNING QUEUE ================= -->
+        <section id="view-queue" class="hidden space-y-5">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-brand-navy"><i class="fa-solid fa-layer-group text-brand-accent mr-2"></i>คิววางแผน Master Template 88 WBS</h2>
+                        <p class="text-xs text-slate-500">นำเข้าไฟล์ Excel มาตรฐาน (รองรับทั้งไฟล์หลายชีต 1 ชีต = 1 WBS และชีตตารางรวม) กำหนดวันเริ่มงาน/ระยะเวลา แล้วผลักเข้าสู่แผนงานหลักได้ทันที</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openImportModal()" class="px-3.5 py-2 rounded-lg bg-brand-navy hover:bg-brand-slate text-white text-xs sm:text-sm font-medium transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-import"></i> นำเข้าไฟล์ Excel 88 WBS
+                        </button>
+                        <button onclick="pushSelectedToPlan()" class="px-3.5 py-2 rounded-lg bg-brand-accent hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-paper-plane"></i> ส่งรายการที่เลือกเข้าแผนหลัก
+                        </button>
+                        <button onclick="pushAllQueueToPlan()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-angles-right"></i> ส่งทั้งหมดเข้าแผนหลัก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bulk Schedule Assignment Bar -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-wrap items-end gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">กำหนดวันเริ่มงาน (Bulk Start Date)</label>
+                        <input id="bulk-start-date" type="date" value="2026-12-22" class="px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ระยะเวลาเริ่มต้น (วัน)</label>
+                        <input id="bulk-duration" type="number" min="1" value="7" class="w-24 px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white text-center">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input id="bulk-sequential" type="checkbox" checked class="w-4 h-4 accent-orange-500 rounded">
+                        <label for="bulk-sequential" class="text-xs font-medium text-slate-700">เรียงวันต่อเนื่องอัตโนมัติ (Sequential)</label>
+                    </div>
+                    <button onclick="applyBulkScheduleToSelected()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> จัดวันให้รายการที่เลือก
+                    </button>
+                    <div class="ml-auto flex items-center gap-2">
+                        <input id="queue-search" oninput="renderQueueView()" type="text" placeholder="ค้นหา WBS ในคิว..." class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white w-48">
+                    </div>
+                </div>
+
+                <!-- Queue Table -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="py-2.5 px-3 text-center w-10">
+                                    <input id="queue-select-all" type="checkbox" onchange="toggleSelectAllQueue(this.checked)" class="w-4 h-4 accent-orange-500 rounded">
+                                </th>
+                                <th class="py-2.5 px-3 w-20">ลำดับ WBS</th>
+                                <th class="py-2.5 px-3">ชื่อรายการ WBS</th>
+                                <th class="py-2.5 px-3">หมวดงาน</th>
+                                <th class="py-2.5 px-3 text-center w-36">วันเริ่มแผน</th>
+                                <th class="py-2.5 px-3 text-center w-24">ระยะเวลา</th>
+                                <th class="py-2.5 px-3 text-center w-36">วันจบแผน</th>
+                                <th class="py-2.5 px-3 text-right w-32">งบ 5M (บาท)</th>
+                                <th class="py-2.5 px-3 text-center w-28">สถานะคิว</th>
+                                <th class="py-2.5 px-3 text-right w-28">ดำเนินการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="queue-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: EXACT FM-21-COR FORM VIEW ================= -->
+        <section id="view-fm21" class="hidden space-y-4">
+            <!-- Selector & Print Bar -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <label for="fm21-wbs-select" class="text-sm font-bold text-brand-navy">เลือก WBS (FM-21-COR):</label>
+                    <select id="fm21-wbs-select" onchange="selectFM21WBS(this.value)" class="flex-1 max-w-md px-3 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50 font-medium"></select>
+                    <button onclick="addNewWBS()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition">
+                        <i class="fa-solid fa-plus mr-1"></i> เพิ่ม WBS
+                    </button>
+                </div>
+                <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-brand-navy hover:bg-brand-slate text-white text-sm font-medium transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-print"></i> พิมพ์ฟอร์ม FM-21-COR
+                </button>
+            </div>
+
+            <!-- Exact FM-21-COR Sheet Container -->
+            <div id="fm21-sheet-container" class="print-container fm21-paper rounded-xl p-4 sm:p-6 shadow-sm space-y-3">
+                <!-- Top Right Form Code Box (59 | 01 | 02 | 01 | 23) -->
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-3">
+                    <div class="text-xs text-slate-600 space-y-0.5">
+                        <div class="font-bold text-brand-navy text-sm">บริษัท อยุธยา สร้างบ้าน จำกัด (AYB Resort House)</div>
+                        <div>แบบฟอร์มควบคุมต้นทุนและทรัพยากร 5M ราย WBS</div>
+                    </div>
+                    <div class="border border-slate-700 rounded overflow-hidden shrink-0">
+                        <div class="bg-slate-100 px-3 py-1 text-center font-bold text-xs border-b border-slate-700 tracking-wider">FM-21-COR</div>
+                        <div class="grid grid-cols-5 divide-x divide-slate-700 text-center text-xs font-semibold">
+                            <input id="fm-code-1" onchange="updateFMCode()" class="w-11 py-1 text-center fm21-input">
+                            <input id="fm-code-2" onchange="updateFMCode()" class="w-11 py-1 text-center fm21-input">
+                            <input id="fm-code-3" onchange="updateFMCode()" class="w-11 py-1 text-center fm21-input">
+                            <input id="fm-code-4" onchange="updateFMCode()" class="w-11 py-1 text-center fm21-input">
+                            <input id="fm-code-5" onchange="updateFMCode()" class="w-11 py-1 text-center fm21-input font-bold text-brand-navy">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Header Block -->
+                <div class="border border-slate-700 rounded p-3 bg-slate-50/50 space-y-2 text-xs">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        <div>
+                            <span class="text-slate-500">งานก่อสร้าง:</span>
+                            <input id="fm-project-line" onchange="updateCurrentWBS('projectLine', this.value)" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 px-1 w-44 fm21-input inline-block">
+                        </div>
+                        <div>
+                            <span class="text-slate-500">ประเภท:</span>
+                            <input id="fm-category" onchange="updateCurrentWBS('category', this.value)" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 px-1 w-44 fm21-input inline-block">
+                        </div>
+                        <div>
+                            <span class="text-slate-500">หมวด/รายการ:</span>
+                            <input id="fm-subcat" onchange="updateCurrentWBS('subCategory', this.value)" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 px-1 w-44 fm21-input inline-block">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200">
+                        <div class="flex items-center gap-2 flex-1">
+                            <input id="fm-wbs-id" onchange="updateCurrentWBS('id', this.value)" class="w-12 font-bold text-sm text-brand-navy border-b border-slate-400 text-center fm21-input">
+                            <input id="fm-wbs-name" onchange="updateCurrentWBS('name', this.value)" class="flex-1 font-bold text-sm text-brand-navy border-b border-slate-400 px-1 fm21-input">
+                        </div>
+                        <span class="px-2 py-0.5 rounded bg-brand-navy text-white font-semibold text-[11px]">เริ่ม</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <div>
+                            <span class="text-slate-500">ระยะเวลาการดำเนินงาน:</span>
+                            <input id="fm-duration" type="number" onchange="updateCurrentWBS('duration', Number(this.value))" class="w-14 font-bold text-center border-b border-slate-400 fm21-input inline-block">
+                            <span class="text-slate-600">วัน</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500">วันที่ดำเนินการที่วางแผน:</span>
+                            <input id="fm-plan-start" type="date" onchange="updateCurrentWBS('planStart', this.value)" class="font-semibold border-b border-slate-400 fm21-input inline-block w-28">
+                            <span>-</span>
+                            <input id="fm-plan-end" type="date" onchange="updateCurrentWBS('planEnd', this.value)" class="font-semibold border-b border-slate-400 fm21-input inline-block w-28">
+                        </div>
+                        <div>
+                            <span class="text-slate-500">วันที่ดำเนินการที่ทำจริง:</span>
+                            <input id="fm-actual-start" type="date" onchange="updateCurrentWBS('actualStart', this.value)" class="font-semibold border-b border-slate-400 fm21-input inline-block w-28">
+                            <span>-</span>
+                            <input id="fm-actual-end" type="date" onchange="updateCurrentWBS('actualEnd', this.value)" class="font-semibold border-b border-slate-400 fm21-input inline-block w-28">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main 3-Group / 6-Column FM-21-COR Table -->
+                <div class="overflow-x-auto">
+                    <table class="fm21-grid">
+                        <thead>
+                            <tr>
+                                <th class="w-[24%]">บุคลากร</th>
+                                <th class="w-[7%]">จำนวน</th>
+                                <th class="w-[9%]">ค่าแรง</th>
+                                <th class="w-[15%]">เครื่องมือ</th>
+                                <th class="w-[6%]">จำนวน</th>
+                                <th class="w-[23%]">วัสดุ</th>
+                                <th class="w-[7%]">จำนวน</th>
+                                <th class="w-[9%]">ราคา</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fm21-combined-body"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 font-bold text-xs">
+                                <td colspan="2" class="text-right">รวมค่าแรง</td>
+                                <td id="fm21-sum-labor" class="text-right text-brand-navy">0.00</td>
+                                <td colspan="2" class="text-center text-slate-500 no-print">
+                                    <button onclick="addFMItem('man')" class="px-1.5 py-0.5 bg-slate-200 hover:bg-slate-300 rounded text-[11px] mr-1">+คน</button>
+                                    <button onclick="addFMItem('machine')" class="px-1.5 py-0.5 bg-slate-200 hover:bg-slate-300 rounded text-[11px] mr-1">+เครื่องมือ</button>
+                                    <button onclick="addFMItem('material')" class="px-1.5 py-0.5 bg-slate-200 hover:bg-slate-300 rounded text-[11px]">+วัสดุ</button>
+                                </td>
+                                <td colspan="2" class="text-right">รวม</td>
+                                <td id="fm21-sum-material" class="text-right text-brand-navy">0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Footer Block matching FM-21-COR -->
+                <div class="border border-slate-700 rounded p-3 space-y-2 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <span class="font-semibold text-slate-700">ผู้ดำเนินการ:</span>
+                            <input id="fm-operator" onchange="updateCurrentWBS('operator', this.value)" class="border-b border-dotted border-slate-500 px-1 w-56 fm21-input inline-block">
+                        </div>
+                        <div class="flex items-center justify-end gap-2 bg-amber-50 px-3 py-1.5 rounded border border-amber-300">
+                            <span class="font-bold text-brand-navy">รวมราคาต้นทุน (บาท):</span>
+                            <span id="fm21-grand-total" class="text-sm font-bold text-brand-accent">0.00</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="font-semibold text-slate-700">วิธีดำเนินการ:</span>
+                        <textarea id="fm-method" rows="2" onchange="updateCurrentWBS('method', this.value)" class="w-full mt-1 border border-slate-300 rounded p-1.5 fm21-input"></textarea>
+                    </div>
+                </div>
+
+                <!-- Bottom Signature Strip -->
+                <div class="grid grid-cols-2 gap-6 pt-4 text-center text-xs text-slate-700">
+                    <div>
+                        <div class="h-8 border-b border-dotted border-slate-600 w-52 mx-auto mb-1"></div>
+                        <p class="font-semibold">ผู้รับผิดชอบโครงการ</p>
+                    </div>
+                    <div>
+                        <div class="h-8 border-b border-dotted border-slate-600 w-52 mx-auto mb-1"></div>
+                        <p class="font-semibold">ผู้รับผิดชอบโครงการ</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: DISPATCH & WORK ORDER ================= -->
+        <section id="view-dispatch" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
+                <div class="p-5 border-b border-slate-100">
+                    <h2 class="text-base font-bold text-brand-navy">กำหนดการสั่งซื้อ / เตรียมวัสดุล่วงหน้า (Plan Start - Lead Time)</h2>
+                    <p class="text-xs text-slate-500">คำนวณอัตโนมัติจากวันเริ่มงานตามแผนของแต่ละ WBS ในแผนงานหลัก</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">WBS</th>
+                                <th class="py-3 px-4">รายการวัสดุ</th>
+                                <th class="py-3 px-4 text-center">จำนวน</th>
+                                <th class="py-3 px-4 text-center">วันเริ่มงานแผน</th>
+                                <th class="py-3 px-4 text-center">Lead Time</th>
+                                <th class="py-3 px-4 text-center">วันที่ต้องสั่ง/เตรียม</th>
+                                <th class="py-3 px-4 text-center">สถานะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="procurement-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <label class="text-sm font-bold text-brand-navy">เลือก WBS เพื่อออกใบสั่งงาน:</label>
+                    <select id="wo-wbs-select" onchange="renderWorkOrder()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50 font-medium"></select>
+                </div>
+                <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-brand-accent hover:bg-orange-600 text-white text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> พิมพ์ใบสั่งงาน
+                </button>
+            </div>
+
+            <div id="work-order-sheet" class="print-container bg-white rounded-2xl p-6 shadow-sm border border-slate-200"></div>
+        </section>
+
+        <!-- ================= TAB 5: TRACKING & VARIANCE ================= -->
+        <section id="view-tracking" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-5 border-b border-slate-100">
+                    <h2 class="text-base font-bold text-brand-navy">ติดตามผลหน้างาน &amp; วิเคราะห์ผลต่าง (Schedule &amp; Cost Variance)</h2>
+                    <p class="text-xs text-slate-500">อัปเดต % ความคืบหน้าจริง วันที่ดำเนินการจริง และต้นทุนจริง ระบบคำนวณผลต่างเทียบกับแผนทันที</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-4">WBS / รายการ</th>
+                                <th class="py-3 px-3 text-center w-20">% แผน</th>
+                                <th class="py-3 px-3 text-center w-24">% จริง</th>
+                                <th class="py-3 px-3 text-center">วันจบแผน / ทำจริง</th>
+                                <th class="py-3 px-3 text-center">Schedule Var.</th>
+                                <th class="py-3 px-3 text-right">งบแผน (บาท)</th>
+                                <th class="py-3 px-3 text-right w-28">ค่าแรงจริง</th>
+                                <th class="py-3 px-3 text-right w-28">ค่าวัสดุจริง</th>
+                                <th class="py-3 px-3 text-right">Cost Var.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracking-body" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= IMPORT MODAL (88 WBS EXCEL/CSV) ================= -->
+    <div id="import-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden">
+            <div class="bg-brand-navy text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold"><i class="fa-solid fa-file-excel text-emerald-400 mr-2"></i> นำเข้าไฟล์ Excel มาตรฐาน 88 WBS (FM-21-COR)</h3>
+                    <p class="text-xs text-slate-300">รองรับไฟล์หลายชีต (1 ชีต = 1 WBS) หรือชีตตารางรวม และส่งเข้าคิววางแผนได้ทันที</p>
+                </div>
+                <button onclick="closeImportModal()" class="text-slate-300 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center hover:border-brand-accent transition bg-slate-50">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-brand-navy/60 mb-2"></i>
+                    <p class="text-sm font-medium text-slate-700 mb-2">เลือกไฟล์ .xlsx, .xls หรือ .csv ของทั้ง 88 WBS</p>
+                    <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event)" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-navy file:text-white hover:file:bg-brand-slate cursor-pointer mx-auto max-w-xs">
+                </div>
+
+                <div id="import-options" class="hidden space-y-3">
+                    <div id="import-file-summary" class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs font-semibold text-brand-navy"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="border border-slate-200 rounded-xl p-3 flex items-start gap-2 cursor-pointer hover:bg-slate-50 text-xs">
+                            <input type="radio" name="importMode" value="auto" checked class="mt-0.5 accent-orange-500">
+                            <div>
+                                <p class="font-bold text-slate-800">นำเข้าอัตโนมัติ (Auto-Detect)</p>
+                                <p class="text-slate-500">อ่านทั้งชีตรวมและหลายชีต แปลงเป็นรายการ WBS</p>
+                            </div>
+                        </label>
+                        <label class="border border-slate-200 rounded-xl p-3 flex items-start gap-2 cursor-pointer hover:bg-slate-50 text-xs">
+                            <input type="radio" name="importMode" value="multisheet" class="mt-0.5 accent-orange-500">
+                            <div>
+                                <p class="font-bold text-slate-800">บังคับโหมดหลายชีต (1 ชีต = 1 WBS)</p>
+                                <p class="text-slate-500">เหมาะกับไฟล์ที่มีชีตแยกตามรหัส/ชื่อ WBS</p>
+                            </div>
+                        </label>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-semibold text-brand-navy bg-amber-50 p-2.5 rounded-lg border border-amber-200 cursor-pointer">
+                        <input id="import-auto-push-plan" type="checkbox" class="w-4 h-4 accent-orange-500 rounded">
+                        <span>นำเข้าแล้วส่งเข้า "แผนงานหลัก" ทันที (หากไม่ติ๊ก จะอยู่ใน "คิววางแผน 88 WBS" เพื่อจัดวันก่อน)</span>
+                    </label>
+                    <div id="import-preview" class="text-xs bg-slate-100 p-3 rounded-lg overflow-x-auto max-h-32 font-mono text-slate-700"></div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="closeImportModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-200">ยกเลิก</button>
+                <button id="btn-confirm-import" onclick="confirmExcelImport()" disabled class="px-4 py-2 rounded-lg text-sm font-semibold bg-brand-accent text-white hover:bg-orange-600 disabled:opacity-40">นำเข้าข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DEFAULT FM-21-COR DATA (Matching 1000088867.jpg + 88 WBS Queue)
+        // ============================================================
+        function createFM21WBS23() {
+            return {
+                id: '23',
+                inActivePlan: true,
+                selectedInQueue: false,
+                formCodes: ['59', '01', '02', '01', '23'],
+                projectLine: 'งานก่อสร้างอาคารพักอาศัย / รีสอร์ท',
+                category: 'งานโครงสร้าง',
+                subCategory: 'งานเสา ค.ส.ล.ชั้นล่าง',
+                name: 'งานเสา ค.ส.ล.ชั้นล่าง',
+                duration: 10,
+                planStart: '2026-12-10',
+                planEnd: '2026-12-20',
+                actualStart: '2026-12-10',
+                actualEnd: '',
+                planPct: 75,
+                actualPct: 60,
+                operator: 'ชุดโครงสร้าง 1 / โฟร์แมนประจำไซต์',
+                method: 'ตั้งแบบเสาและตรวจสอบแนวตั้งฉากก่อนเทคอนกรีต ควบคุมคุณภาพตามมาตรฐาน FM-21-COR',
+                readiness: { man: true, machine: true, material: true, money: true, method: true },
+                actualLaborCost: 12500,
+                actualMaterialCost: 34000,
+                man: [
+                    { role: 'สถาปนิก', qty: 0, rate: 0 },
+                    { role: 'วิศวกร', qty: 0, rate: 0 },
+                    { role: 'โฟร์แมน', qty: 1, rate: 0 },
+                    { role: 'งานโครงสร้าง - ช่างไม้ (หัวหน้า)', qty: 2, rate: 525 },
+                    { role: 'งานโครงสร้าง - ช่างเหล็ก', qty: 2, rate: 455 },
+                    { role: 'งานโครงสร้าง - ช่างไม้โครงสร้าง', qty: 2, rate: 367 },
+                    { role: 'งานโครงสร้าง - ช่างปูน', qty: 2, rate: 394 },
+                    { role: 'งานโครงสร้าง - คนงาน', qty: 4, rate: 325 },
+                    { role: 'งานสถาปัตยกรรม - ช่างปูน 1', qty: 0, rate: 475 },
+                    { role: 'งานสถาปัตยกรรม - ช่างปูน 2', qty: 0, rate: 385 },
+                    { role: 'งานสถาปัตยกรรม - คนงาน', qty: 0, rate: 325 },
+                    { role: 'งานสถาปัตยกรรม - ช่างไม้ฝีมือ 1', qty: 0, rate: 590 },
+                    { role: 'งานสถาปัตยกรรม - ช่างไม้ฝีมือ 2', qty: 0, rate: 440 },
+                    { role: 'งานสถาปัตยกรรม - ช่างกระเบื้อง 1', qty: 0, rate: 750 },
+                    { role: 'งานสถาปัตยกรรม - ช่างกระเบื้อง 2', qty: 0, rate: 515 },
+                    { role: 'งานสถาปัตยกรรม - ช่างกระเบื้อง 3', qty: 0, rate: 485 }
+                ],
+                machine: [
+                    { name: 'โม่ผสมคอนกรีต', qty: 1, unit: 'เครื่อง', leadTime: 2 },
+                    { name: 'ลูกหมู 7"', qty: 1, unit: 'ตัว', leadTime: 1 },
+                    { name: 'แบบเสา', qty: 30, unit: 'ชุด', leadTime: 3 },
+                    { name: 'สว่านโรตารี่', qty: 1, unit: 'ตัว', leadTime: 1 },
+                    { name: 'เลื่อยวงเดือน 7"', qty: 1, unit: 'ตัว', leadTime: 1 },
+                    { name: 'คลิปล็อก', qty: 30, unit: 'ตัว', leadTime: 2 }
+                ],
+                material: [
+                    { name: 'คอนกรีตผสมเสร็จ', qty: 6, unit: 'คิว', price: 2550, leadTime: 3 },
+                    { name: 'ปูนแดง', qty: 10, unit: 'ถุง', price: 115, leadTime: 2 },
+                    { name: 'ปูนเขียว', qty: 10, unit: 'ถุง', price: 115, leadTime: 2 },
+                    { name: 'ทรายหยาบ', qty: 2, unit: 'ลบ.ม.', price: 2600, leadTime: 3 },
+                    { name: 'ทรายหยาบ', qty: 0, unit: 'คิว', price: 325, leadTime: 3 },
+                    { name: 'หินเบอร์ 1', qty: 2, unit: 'กะรัต', price: 2800, leadTime: 3 },
+                    { name: 'หินเบอร์ 1', qty: 0, unit: 'ลบ.ม.', price: 580, leadTime: 3 },
+                    { name: 'เหล็กเส้นกลม RB 6 มม. SR-24', qty: 30, unit: 'เส้น', price: 38, leadTime: 5 },
+                    { name: 'เหล็กเส้นกลม RB 9 มม. SR-24', qty: 20, unit: 'เส้น', price: 75, leadTime: 5 },
+                    { name: 'เหล็กข้ออ้อย DB 12 มม. SD-40', qty: 20, unit: 'เส้น', price: 126, leadTime: 5 },
+                    { name: 'เหล็กข้ออ้อย DB 16 มม. SD-40', qty: 40, unit: 'เส้น', price: 250, leadTime: 5 },
+                    { name: 'เหล็กข้ออ้อย DB 20 มม. SD-40', qty: 15, unit: 'เส้น', price: 362, leadTime: 5 },
+                    { name: 'ลวดผูกเหล็ก', qty: 5, unit: 'ขด', price: 32, leadTime: 2 },
+                    { name: 'ลวดผูกเหล็ก', qty: 10, unit: 'กก.', price: 33, leadTime: 2 },
+                    { name: 'ไม้แบบ', qty: 12, unit: 'แผ่น', price: 360, leadTime: 3 },
+                    { name: 'ไม้ยาง 1 1/2" x 3" x 1.00 ม.', qty: 10, unit: 'ท่อน', price: 32, leadTime: 2 },
+                    { name: 'ไม้ตะแบก 1" x 6" x 3.00 ม.', qty: 8, unit: 'ท่อน', price: 330, leadTime: 3 },
+                    { name: 'ไม้ 1.5" x 3" x 3.00 ม.', qty: 10, unit: 'ท่อน', price: 165, leadTime: 2 },
+                    { name: 'ไม้ยูคา 3" x 3.00 ม.', qty: 15, unit: 'ท่อน', price: 32, leadTime: 2 },
+                    { name: 'ไม้ขัดยาง 10 มม. ยาว 3', qty: 6, unit: 'แผ่น', price: 430, leadTime: 3 },
+                    { name: 'แบบเหล็ก', qty: 8, unit: 'แผ่น', price: 0, leadTime: 3 },
+                    { name: 'ตะปูตอกไม้ ขนาด 2.5"', qty: 2, unit: 'ถัง', price: 520, leadTime: 2 },
+                    { name: 'ตะปูตอกไม้ ขนาด 3"', qty: 2, unit: 'ถัง', price: 490, leadTime: 2 },
+                    { name: 'ตะปู', qty: 5, unit: 'ถุง', price: 37.5, leadTime: 1 },
+                    { name: 'ใบตัดเหล็ก 14"', qty: 2, unit: 'ใบ', price: 115, leadTime: 2 },
+                    { name: 'ใบตัดปูน 4"', qty: 3, unit: 'ใบ', price: 220, leadTime: 2 },
+                    { name: 'พลาสติกใส', qty: 2, unit: 'ม้วน', price: 35, leadTime: 2 },
+                    { name: 'เสาตระกาดค.ส.ล.ยาวตามมาตรฐานขนาด 4"', qty: 4, unit: 'ต้น', price: 420, leadTime: 4 }
+                ]
+            };
+        }
+
+        function generateInitial88WBS() {
+            const list = [createFM21WBS23()];
+            const categories = ['งานโครงสร้าง', 'งานสถาปัตยกรรม', 'งานระบบ'];
+            const sampleNames = [
+                'งานเตรียมพื้นที่และผังไซต์', 'งานรังวัดและวางผังอาคาร', 'งานขุดดินฐานราก', 'งานทรายหยาบรองพื้นฐานราก',
+                'งานคอนกรีตหยาบรองพื้นฐานราก', 'งานเหล็กเสริมฐานราก', 'งานแบบและเทคอนกรีตฐานราก', 'งานตอม่อ ค.ส.ล.',
+                'งานคานคอดิน ค.ส.ล.', 'งานพื้น ค.ส.ล.บนดิน', 'งานเสา ค.ส.ล.ชั้นล่าง', 'งานคาน ค.ส.ล.ชั้นล่าง',
+                'งานพื้น ค.ส.ล.ชั้นล่าง', 'งานบันได ค.ส.ล.', 'งานโครงหลังคาเหล็ก/ไม้', 'งานมุงหลังคาและครอบสัน',
+                'งานก่ออิฐผนังภายนอก', 'งานก่ออิฐผนังภายใน', 'งานฉาบปูนผนังภายใน', 'งานฉาบปูนผนังภายนอก',
+                'งานปูกระเบื้องพื้น', 'งานปูกระเบื้องผนังห้องน้ำ', 'งานติดตั้งฝ้าเพดานยิปซัม', 'งานทาสีรองพื้นและสีจริงภายใน',
+                'งานทาสีรองพื้นและสีจริงภายนอก', 'งานติดตั้งวงกบและบานประตู', 'งานติดตั้งวงกบและบานหน้าต่าง', 'งานสุขภัณฑ์และอุปกรณ์ห้องน้ำ',
+                'งานระบบท่อประปาและสุขาภิบาล', 'งานระบบไฟฟ้าแสงสว่างและเต้ารับ'
+            ];
+            for (let i = 1; i <= 88; i++) {
+                const code = String(i).padStart(2, '0');
+                if (i === 23) continue; // Already added exact FM-21-COR WBS 23
+                const cat = categories[i % categories.length];
+                const baseName = sampleNames[(i - 1) % sampleNames.length];
+                list.push({
+                    id: code,
+                    inActivePlan: i <= 4,
+                    selectedInQueue: false,
+                    formCodes: ['59', '01', i <= 30 ? '02' : '03', '01', code],
+                    projectLine: 'งานก่อสร้างอาคารพักอาศัย / รีสอร์ท',
+                    category: cat,
+                    subCategory: `${baseName} (หมวดที่ ${i})`,
+                    name: `${baseName} #${i}`,
+                    duration: 7 + (i % 8),
+                    planStart: '2026-12-22',
+                    planEnd: addDays('2026-12-22', 7 + (i % 8)),
+                    actualStart: '',
+                    actualEnd: '',
+                    planPct: i <= 4 ? 20 : 0,
+                    actualPct: i === 23 ? 60 : 0,
+                    operator: 'โฟร์แมนประจำหมวดงาน',
+                    method: 'ดำเนินการตามแบบก่อสร้างและมาตรฐาน FM-21-COR',
+                    readiness: { man: true, machine: true, material: i <= 10, money: true, method: true },
+                    actualLaborCost: 0,
+                    actualMaterialCost: 0,
+                    man: [
+                        { role: 'ช่างไม้ (หัวหน้า)', qty: 1, rate: 525 },
+                        { role: 'ช่างปูน', qty: 2, rate: 394 },
+                        { role: 'คนงาน', qty: 2, rate: 325 }
+                    ],
+                    machine: [
+                        { name: 'เครื่องมือช่างประจำหมวด', qty: 1, unit: 'ชุด', leadTime: 2 }
+                    ],
+                    material: [
+                        { name: 'วัสดุหลักตามหมวดงาน', qty: 10, unit: 'หน่วย', price: 450 * ((i % 4) + 1), leadTime: 3 }
+                    ]
+                });
+            }
+            return list;
+        }
+
+        // Global State
+        let allWBS = [];
+        let activeFM21Id = '23';
+        let scurveChart = null;
+        let pendingWorkbook = null;
+
+        // ============================================================
+        // 2. STORAGE & INIT
+        // ============================================================
+        window.onload = function() {
+            loadData();
+            refreshAll();
+        };
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem('ayb_fm21_88wbs_v1');
+                allWBS = raw ? JSON.parse(raw) : generateInitial88WBS();
+            } catch (e) {
+                allWBS = generateInitial88WBS();
+            }
+            if (!allWBS.some(w => w.id === activeFM21Id) && allWBS.length > 0) {
+                activeFM21Id = allWBS[0].id;
+            }
+        }
+
+        function saveToLocalStorage(notify = false) {
+            try {
+                localStorage.setItem('ayb_fm21_88wbs_v1', JSON.stringify(allWBS));
+                if (notify) showToast('บันทึกข้อมูลลงเครื่องเรียบร้อยแล้ว');
+            } catch (e) {
+                showToast('ไม่สามารถบันทึกข้อมูลได้', true);
+            }
+        }
+
+        function resetToDemo() {
+            allWBS = generateInitial88WBS();
+            activeFM21Id = '23';
+            saveToLocalStorage(false);
+            refreshAll();
+            showToast('รีเซ็ตข้อมูล 88 WBS และแบบฟอร์ม FM-21-COR เรียบร้อย');
+        }
+
+        function showToast(msg, isErr = false) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').className = isErr ? 'fa-solid fa-circle-exclamation text-rose-400 text-lg' : 'fa-solid fa-circle-check text-brand-accent text-lg';
+            el.classList.remove('hidden', 'translate-y-2', 'opacity-0');
+            setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.classList.add('hidden'), 300);
+            }, 2500);
+        }
+
+        // ============================================================
+        // 3. CALCULATION HELPERS
+        // ============================================================
+        function getLaborTotal(w) {
+            return (w.man || []).reduce((s, r) => s + (Number(r.qty || 0) * Number(r.rate || 0)), 0);
+        }
+        function getMaterialTotal(w) {
+            return (w.material || []).reduce((s, r) => s + (Number(r.qty || 0) * Number(r.price || 0)), 0);
+        }
+        function getPlanCost(w) {
+            return getLaborTotal(w) + getMaterialTotal(w);
+        }
+        function getReadinessScore(w) {
+            const r = w.readiness || {};
+            return Math.round((['man', 'machine', 'material', 'money', 'method'].filter(k => r[k]).length / 5) * 100);
+        }
+        function getStatus(w) {
+            if (Number(w.actualPct) >= 100) return 'เสร็จแล้ว';
+            if (Number(w.actualPct) < Number(w.planPct) - 5 || getReadinessScore(w) < 80) return 'เสี่ยงล่าช้า';
+            if (Number(w.actualPct) > 0 || w.actualStart) return 'กำลังทำ';
+            return 'รอเตรียม';
+        }
+        function fmtMoney(n) {
+            return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function addDays(dateStr, days) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return '';
+            d.setDate(d.getDate() + Number(days || 0));
+            return d.toISOString().split('T')[0];
+        }
+        function diffDays(a, b) {
+            if (!a || !b) return null;
+            const d1 = new Date(a), d2 = new Date(b);
+            if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return null;
+            return Math.round((d1 - d2) / 86400000);
+        }
+
+        // ============================================================
+        // 4. NAVIGATION & REFRESH
+        // ============================================================
+        function switchTab(tab) {
+            ['dashboard', 'queue', 'fm21', 'dispatch', 'tracking'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-300');
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const active = document.getElementById(`tab-${tab}`);
+            active.classList.add('tab-active');
+            active.classList.remove('text-slate-300');
+            refreshAll();
+        }
+
+        function refreshAll() {
+            const queueCount = allWBS.filter(w => !w.inActivePlan).length;
+            document.getElementById('queue-badge').textContent = queueCount;
+            renderDashboard();
+            renderQueueView();
+            populateSelectors();
+            renderFM21Sheet();
+            renderDispatchView();
+            renderTrackingView();
+        }
+
+        // ============================================================
+        // 5. DASHBOARD & S-CURVE
+        // ============================================================
+        function renderDashboard() {
+            const activeList = allWBS.filter(w => w.inActivePlan);
+            const search = (document.getElementById('filter-search').value || '').toLowerCase();
+            const cat = document.getElementById('filter-category').value;
+            const stFilter = document.getElementById('filter-status').value;
+
+            let totalPlanCost = 0, totalActualCost = 0, wPlan = 0, wActual = 0, risk = 0;
+            const ready = { man: 0, machine: 0, material: 0, money: 0, method: 0 };
+
+            activeList.forEach(w => {
+                const pc = getPlanCost(w);
+                totalPlanCost += pc;
+                totalActualCost += Number(w.actualLaborCost || 0) + Number(w.actualMaterialCost || 0);
+                wPlan += pc * (Number(w.planPct || 0) / 100);
+                wActual += pc * (Number(w.actualPct || 0) / 100);
+                if (getStatus(w) === 'เสี่ยงล่าช้า') risk++;
+                ['man', 'machine', 'material', 'money', 'method'].forEach(k => { if (w.readiness && w.readiness[k]) ready[k]++; });
+            });
+
+            const pPct = totalPlanCost > 0 ? Math.round((wPlan / totalPlanCost) * 100) : 0;
+            const aPct = totalPlanCost > 0 ? Math.round((wActual / totalPlanCost) * 100) : 0;
+
+            document.getElementById('kpi-active-wbs').textContent = activeList.length;
+            document.getElementById('kpi-plan-cost').textContent = '฿' + Math.round(totalPlanCost).toLocaleString('th-TH');
+            document.getElementById('kpi-actual-cost').textContent = '฿' + Math.round(totalActualCost).toLocaleString('th-TH');
+            document.getElementById('kpi-progress').textContent = `${pPct}% / ${aPct}%`;
+            document.getElementById('kpi-risk-count').textContent = risk;
+
+            const barMeta = {
+                man: { label: 'Man (บุคลากร)', color: 'bg-blue-600' },
+                machine: { label: 'Machine (เครื่องมือ)', color: 'bg-amber-500' },
+                material: { label: 'Material (วัสดุ)', color: 'bg-emerald-500' },
+                money: { label: 'Money (งบประมาณ)', color: 'bg-indigo-600' },
+                method: { label: 'Method (วิธี/แบบ)', color: 'bg-brand-accent' }
+            };
+            document.getElementById('readiness-bars').innerHTML = Object.keys(barMeta).map(k => {
+                const pct = activeList.length ? Math.round((ready[k] / activeList.length) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span>${barMeta[k].label}</span>
+                            <span class="font-bold text-brand-navy">${ready[k]}/${activeList.length} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="${barMeta[k].color} h-full rounded-full" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const filtered = activeList.filter(w => {
+                const mText = w.id.toLowerCase().includes(search) || w.name.toLowerCase().includes(search);
+                const mCat = !cat || w.category === cat;
+                const mSt = !stFilter || getStatus(w) === stFilter;
+                return mText && mCat && mSt;
+            });
+
+            document.getElementById('master-schedule-body').innerHTML = filtered.length ? filtered.map(w => {
+                const st = getStatus(w);
+                const badge = st === 'เสร็จแล้ว' ? 'bg-emerald-100 text-emerald-700' :
+                              st === 'เสี่ยงล่าช้า' ? 'bg-rose-100 text-rose-700' :
+                              st === 'กำลังทำ' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600';
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-bold text-brand-navy">${w.id}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">${w.name}</td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${w.category}</td>
+                        <td class="py-3 px-4 text-center text-xs">${w.planStart || '-'} ถึง ${w.planEnd || '-'}</td>
+                        <td class="py-3 px-4 text-center text-xs">${w.actualStart || '-'} ถึง ${w.actualEnd || '-'}</td>
+                        <td class="py-3 px-4 text-center text-xs font-bold"><span class="text-blue-700">${w.planPct || 0}%</span> / <span class="text-brand-accent">${w.actualPct || 0}%</span></td>
+                        <td class="py-3 px-4 text-right font-semibold">฿${fmtMoney(getPlanCost(w))}</td>
+                        <td class="py-3 px-4 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${st}</span></td>
+                        <td class="py-3 px-4 text-right"><button onclick="openFM21('${w.id}')" class="px-3 py-1 rounded-lg bg-brand-navy hover:bg-brand-slate text-white text-xs font-medium">เปิด FM-21-COR</button></td>
+                    </tr>
+                `;
+            }).join('') : `<tr><td colspan="9" class="py-8 text-center text-slate-400">ยังไม่มีรายการ WBS ในแผนงานหลัก</td></tr>`;
+
+            renderSCurve(pPct, aPct);
+        }
+
+        function renderSCurve(planPct, actualPct) {
+            const ctx = document.getElementById('scurveChart').getContext('2d');
+            if (scurveChart) scurveChart.destroy();
+            scurveChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
+                    datasets: [
+                        { label: '% แผนสะสม (Planned)', data: [12, 30, Math.max(planPct, 50), 75, 92, 100], borderColor: '#0f2942', backgroundColor: 'rgba(15,41,66,0.08)', borderWidth: 2.5, tension: 0.35, fill: true },
+                        { label: '% ผลงานจริง (Actual)', data: [10, 25, actualPct, null, null, null], borderColor: '#f97316', borderWidth: 3, tension: 0.35, pointRadius: 5, pointBackgroundColor: '#f97316' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
+                }
+            });
+        }
+
+        // ============================================================
+        // 6. 88 WBS PLANNING QUEUE & BULK PUSH
+        // ============================================================
+        function renderQueueView() {
+            const qSearch = (document.getElementById('queue-search').value || '').toLowerCase();
+            const rows = allWBS.filter(w => w.id.toLowerCase().includes(qSearch) || w.name.toLowerCase().includes(qSearch) || (w.category || '').toLowerCase().includes(qSearch));
+
+            document.getElementById('queue-tbody').innerHTML = rows.map(w => {
+                const idx = allWBS.findIndex(x => x.id === w.id);
+                const endDate = w.planEnd || addDays(w.planStart, w.duration);
+                const statusBadge = w.inActivePlan
+                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold">อยู่ในแผนแล้ว</span>'
+                    : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">รอเข้าแผน</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2 px-3 text-center"><input type="checkbox" ${w.selectedInQueue ? 'checked' : ''} onchange="toggleQueueSelect(${idx}, this.checked)" class="w-4 h-4 accent-orange-500 rounded"></td>
+                        <td class="py-2 px-3 font-bold text-brand-navy text-xs">${w.id}</td>
+                        <td class="py-2 px-3 font-medium text-slate-800 text-xs">${w.name}</td>
+                        <td class="py-2 px-3 text-xs text-slate-500">${w.category}</td>
+                        <td class="py-2 px-3 text-center"><input type="date" value="${w.planStart || ''}" onchange="updateQueueItem(${idx}, 'planStart', this.value)" class="border border-slate-300 rounded px-1.5 py-0.5 text-xs"></td>
+                        <td class="py-2 px-3 text-center"><input type="number" min="1" value="${w.duration || 7}" onchange="updateQueueItem(${idx}, 'duration', Number(this.value))" class="w-14 text-center border border-slate-300 rounded px-1 py-0.5 text-xs"></td>
+                        <td class="py-2 px-3 text-center text-xs font-medium text-slate-700">${endDate || '-'}</td>
+                        <td class="py-2 px-3 text-right text-xs font-semibold">฿${fmtMoney(getPlanCost(w))}</td>
+                        <td class="py-2 px-3 text-center">${statusBadge}</td>
+                        <td class="py-2 px-3 text-right">
+                            <button onclick="pushSingleToPlan(${idx})" class="px-2.5 py-1 rounded bg-brand-accent hover:bg-orange-600 text-white text-xs font-semibold">เข้าแผน</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleQueueSelect(idx, checked) {
+            allWBS[idx].selectedInQueue = checked;
+            saveToLocalStorage(false);
+        }
+
+        function toggleSelectAllQueue(checked) {
+            allWBS.forEach(w => w.selectedInQueue = checked);
+            saveToLocalStorage(false);
+            renderQueueView();
+        }
+
+        function updateQueueItem(idx, field, val) {
+            allWBS[idx][field] = val;
+            if (field === 'planStart' || field === 'duration') {
+                allWBS[idx].planEnd = addDays(allWBS[idx].planStart, allWBS[idx].duration);
+            }
+            saveToLocalStorage(false);
+            renderQueueView();
+        }
+
+        function applyBulkScheduleToSelected() {
+            const startDate = document.getElementById('bulk-start-date').value;
+            const dur = Number(document.getElementById('bulk-duration').value || 7);
+            const seq = document.getElementById('bulk-sequential').checked;
+            if (!startDate) return showToast('กรุณาเลือกวันเริ่มงาน', true);
+
+            let cursor = startDate;
+            let count = 0;
+            allWBS.forEach(w => {
+                if (w.selectedInQueue) {
+                    w.planStart = cursor;
+                    w.duration = dur;
+                    w.planEnd = addDays(cursor, dur);
+                    if (seq) cursor = addDays(cursor, dur);
+                    count++;
+                }
+            });
+            saveToLocalStorage(false);
+            renderQueueView();
+            showToast(`จัดวันให้ ${count} รายการเรียบร้อย`);
+        }
+
+        function pushSingleToPlan(idx) {
+            allWBS[idx].inActivePlan = true;
+            allWBS[idx].selectedInQueue = false;
+            saveToLocalStorage(false);
+            refreshAll();
+            showToast(`ส่ง ${allWBS[idx].id} ${allWBS[idx].name} เข้าแผนงานหลักแล้ว`);
+        }
+
+        function pushSelectedToPlan() {
+            let count = 0;
+            allWBS.forEach(w => {
+                if (w.selectedInQueue) {
+                    w.inActivePlan = true;
+                    w.selectedInQueue = false;
+                    count++;
+                }
+            });
+            saveToLocalStorage(false);
+            refreshAll();
+            showToast(`ส่ง ${count} รายการเข้าแผนงานหลักแล้ว`);
+        }
+
+        function pushAllQueueToPlan() {
+            allWBS.forEach(w => {
+                w.inActivePlan = true;
+                w.selectedInQueue = false;
+            });
+            saveToLocalStorage(false);
+            refreshAll();
+            showToast(`ส่ง WBS ทั้งหมด ${allWBS.length} รายการเข้าแผนงานหลักแล้ว`);
+        }
+
+        // ============================================================
+        // 7. EXACT FM-21-COR FORM RENDERING & EDITING
+        // ============================================================
+        function populateSelectors() {
+            const opts = allWBS.map(w => `<option value="${w.id}" ${w.id === activeFM21Id ? 'selected' : ''}>${w.id} - ${w.name}</option>`).join('');
+            document.getElementById('fm21-wbs-select').innerHTML = opts;
+            const activeOpts = allWBS.filter(w => w.inActivePlan).map(w => `<option value="${w.id}">${w.id} - ${w.name}</option>`).join('');
+            document.getElementById('wo-wbs-select').innerHTML = activeOpts || opts;
+        }
+
+        function openFM21(id) {
+            activeFM21Id = id;
+            switchTab('fm21');
+        }
+
+        function selectFM21WBS(id) {
+            activeFM21Id = id;
+            renderFM21Sheet();
+        }
+
+        function getCurrentFM21() {
+            return allWBS.find(w => w.id === activeFM21Id) || allWBS[0];
+        }
+
+        function addNewWBS() {
+            const nextId = String(allWBS.length + 1).padStart(2, '0');
+            allWBS.unshift({
+                id: nextId,
+                inActivePlan: true,
+                selectedInQueue: false,
+                formCodes: ['59', '01', '02', '01', nextId],
+                projectLine: 'งานก่อสร้างอาคารพักอาศัย / รีสอร์ท',
+                category: 'งานโครงสร้าง',
+                subCategory: 'รายการงานใหม่',
+                name: 'รายการงานใหม่',
+                duration: 7,
+                planStart: '2026-12-22',
+                planEnd: '2026-12-29',
+                actualStart: '',
+                actualEnd: '',
+                planPct: 0,
+                actualPct: 0,
+                operator: '',
+                method: '',
+                readiness: { man: true, machine: true, material: true, money: true, method: true },
+                actualLaborCost: 0,
+                actualMaterialCost: 0,
+                man: [{ role: 'ช่างไม้ (หัวหน้า)', qty: 1, rate: 525 }],
+                machine: [{ name: 'โม่ผสมคอนกรีต', qty: 1, unit: 'เครื่อง', leadTime: 2 }],
+                material: [{ name: 'ปูนแดง', qty: 5, unit: 'ถุง', price: 115, leadTime: 2 }]
+            });
+            activeFM21Id = nextId;
+            saveToLocalStorage(false);
+            refreshAll();
+            showToast(`เพิ่ม WBS ${nextId} เรียบร้อย`);
+        }
+
+        function renderFM21Sheet() {
+            const w = getCurrentFM21();
+            if (!w) return;
+            const codes = w.formCodes || ['59', '01', '02', '01', w.id];
+            ['fm-code-1', 'fm-code-2', 'fm-code-3', 'fm-code-4', 'fm-code-5'].forEach((id, i) => {
+                document.getElementById(id).value = codes[i] || '';
+            });
+            document.getElementById('fm-project-line').value = w.projectLine || '';
+            document.getElementById('fm-category').value = w.category || '';
+            document.getElementById('fm-subcat').value = w.subCategory || w.name || '';
+            document.getElementById('fm-wbs-id').value = w.id || '';
+            document.getElementById('fm-wbs-name').value = w.name || '';
+            document.getElementById('fm-duration').value = w.duration || 0;
+            document.getElementById('fm-plan-start').value = w.planStart || '';
+            document.getElementById('fm-plan-end').value = w.planEnd || '';
+            document.getElementById('fm-actual-start').value = w.actualStart || '';
+            document.getElementById('fm-actual-end').value = w.actualEnd || '';
+            document.getElementById('fm-operator').value = w.operator || '';
+            document.getElementById('fm-method').value = w.method || '';
+
+            const man = w.man || [];
+            const mach = w.machine || [];
+            const mat = w.material || [];
+            const maxRows = Math.max(man.length, mach.length, mat.length, 1);
+
+            let html = '';
+            for (let i = 0; i < maxRows; i++) {
+                const m1 = man[i];
+                const m2 = mach[i];
+                const m3 = mat[i];
+                html += `
+                    <tr>
+                        <td>${m1 ? `<input value="${m1.role}" onchange="editFM('man', ${i}, 'role', this.value)" class="fm21-input">` : ''}</td>
+                        <td class="text-center">${m1 ? `<input type="number" value="${m1.qty}" onchange="editFM('man', ${i}, 'qty', Number(this.value))" class="fm21-input text-center">` : ''}</td>
+                        <td class="text-right">${m1 ? `<input type="number" step="0.01" value="${m1.rate}" onchange="editFM('man', ${i}, 'rate', Number(this.value))" class="fm21-input text-right">` : ''}</td>
+                        <td>${m2 ? `<input value="${m2.name}" onchange="editFM('machine', ${i}, 'name', this.value)" class="fm21-input">` : ''}</td>
+                        <td class="text-center">${m2 ? `<input type="number" value="${m2.qty}" onchange="editFM('machine', ${i}, 'qty', Number(this.value))" class="fm21-input text-center">` : ''}</td>
+                        <td>${m3 ? `<input value="${m3.name}" onchange="editFM('material', ${i}, 'name', this.value)" class="fm21-input">` : ''}</td>
+                        <td class="text-center">${m3 ? `<input type="number" value="${m3.qty}" onchange="editFM('material', ${i}, 'qty', Number(this.value))" class="fm21-input text-center">` : ''}</td>
+                        <td class="text-right">${m3 ? `<input type="number" step="0.01" value="${m3.price}" onchange="editFM('material', ${i}, 'price', Number(this.value))" class="fm21-input text-right">` : ''}</td>
+                    </tr>
+                `;
+            }
+            document.getElementById('fm21-combined-body').innerHTML = html;
+
+            const sumL = getLaborTotal(w);
+            const sumM = getMaterialTotal(w);
+            document.getElementById('fm21-sum-labor').textContent = fmtMoney(sumL);
+            document.getElementById('fm21-sum-material').textContent = fmtMoney(sumM);
+            document.getElementById('fm21-grand-total').textContent = fmtMoney(sumL + sumM);
+        }
+
+        function updateFMCode() {
+            const w = getCurrentFM21();
+            if (!w) return;
+            w.formCodes = ['fm-code-1', 'fm-code-2', 'fm-code-3', 'fm-code-4', 'fm-code-5'].map(id => document.getElementById(id).value);
+            saveToLocalStorage(false);
+        }
+
+        function updateCurrentWBS(field, val) {
+            const w = getCurrentFM21();
+            if (!w) return;
+            w[field] = val;
+            if (field === 'id') activeFM21Id = val;
+            if (field === 'planStart' || field === 'duration') {
+                w.planEnd = addDays(w.planStart, w.duration);
+            }
+            saveToLocalStorage(false);
+            renderFM21Sheet();
+        }
+
+        function addFMItem(type) {
+            const w = getCurrentFM21();
+            if (!w) return;
+            if (type === 'man') w.man.push({ role: 'บุคลากรเพิ่ม', qty: 1, rate: 350 });
+            if (type === 'machine') w.machine.push({ name: 'เครื่องมือเพิ่ม', qty: 1, unit: 'ชุด', leadTime: 2 });
+            if (type === 'material') w.material.push({ name: 'วัสดุเพิ่ม', qty: 1, unit: 'หน่วย', price: 100, leadTime: 3 });
+            saveToLocalStorage(false);
+            renderFM21Sheet();
+        }
+
+        function editFM(type, idx, field, val) {
+            const w = getCurrentFM21();
+            if (!w || !w[type][idx]) return;
+            w[type][idx][field] = val;
+            saveToLocalStorage(false);
+            renderFM21Sheet();
+        }
+
+        // ============================================================
+        // 8. DISPATCH & TRACKING
+        // ============================================================
+        function renderDispatchView() {
+            const today = new Date().toISOString().split('T')[0];
+            const rows = [];
+            allWBS.filter(w => w.inActivePlan).forEach(w => {
+                (w.material || []).forEach(m => {
+                    if (!m.qty) return;
+                    const orderDate = addDays(w.planStart, -(Number(m.leadTime || 0)));
+                    const diff = diffDays(orderDate, today);
+                    let badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">ปกติ</span>';
+                    if (diff !== null && diff < 0) badge = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold">เลยกำหนด ${Math.abs(diff)} วัน</span>`;
+                    else if (diff !== null && diff <= 5) badge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold">ใกล้ครบกำหนด (${diff} วัน)</span>`;
+                    rows.push(`
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-4 font-bold text-brand-navy">${w.id}</td>
+                            <td class="py-2.5 px-4">${m.name}</td>
+                            <td class="py-2.5 px-4 text-center">${m.qty} ${m.unit || ''}</td>
+                            <td class="py-2.5 px-4 text-center text-xs">${w.planStart || '-'}</td>
+                            <td class="py-2.5 px-4 text-center text-xs">${m.leadTime || 0} วัน</td>
+                            <td class="py-2.5 px-4 text-center font-bold text-brand-navy text-xs">${orderDate || '-'}</td>
+                            <td class="py-2.5 px-4 text-center">${badge}</td>
+                        </tr>
+                    `);
+                });
+            });
+            document.getElementById('procurement-body').innerHTML = rows.join('') || `<tr><td colspan="7" class="py-6 text-center text-slate-400">ไม่มีรายการวัสดุที่ต้องสั่งซื้อ</td></tr>`;
+            renderWorkOrder();
+        }
+
+        function renderWorkOrder() {
+            const selId = document.getElementById('wo-wbs-select').value || activeFM21Id;
+            const w = allWBS.find(x => x.id === selId) || allWBS[0];
+            if (!w) return;
+            document.getElementById('work-order-sheet').innerHTML = `
+                <div class="flex justify-between items-start border-b-2 border-brand-navy pb-3 mb-4">
+                    <div>
+                        <p class="text-xs font-bold text-brand-accent uppercase">WORK ORDER / ใบสั่งงาน (FM-21-COR)</p>
+                        <h3 class="text-xl font-bold text-brand-navy">${w.id} ${w.name}</h3>
+                        <p class="text-xs text-slate-500">บริษัท อยุธยา สร้างบ้าน จำกัด | ประเภท: ${w.category}</p>
+                    </div>
+                    <div class="text-right text-xs">
+                        <p>แผนเริ่ม - จบ: <strong>${w.planStart} ถึง ${w.planEnd}</strong></p>
+                        <p>ผู้ดำเนินการ: <strong>${w.operator || '-'}</strong></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 text-xs">
+                    <div class="border border-slate-200 rounded p-3">
+                        <p class="font-bold text-brand-navy mb-1.5">บุคลากร (Man)</p>
+                        ${(w.man || []).filter(m => m.qty > 0).map(m => `<div class="flex justify-between py-0.5 border-b border-slate-50"><span>${m.role}</span><strong>${m.qty}</strong></div>`).join('') || '-'}
+                    </div>
+                    <div class="border border-slate-200 rounded p-3">
+                        <p class="font-bold text-brand-navy mb-1.5">เครื่องมือ (Machine)</p>
+                        ${(w.machine || []).filter(m => m.qty > 0).map(m => `<div class="flex justify-between py-0.5 border-b border-slate-50"><span>${m.name}</span><strong>${m.qty} ${m.unit || ''}</strong></div>`).join('') || '-'}
+                    </div>
+                </div>
+                <div class="border border-slate-200 rounded p-3 mb-4 text-xs">
+                    <p class="font-bold text-brand-navy mb-1.5">วัสดุ (Material)</p>
+                    ${(w.material || []).filter(m => m.qty > 0).map(m => `<div class="flex justify-between py-0.5 border-b border-slate-50"><span>${m.name} (สั่งล่วงหน้า ${m.leadTime || 0} วัน -> ${addDays(w.planStart, -(m.leadTime || 0))})</span><strong>${m.qty} ${m.unit || ''}</strong></div>`).join('') || '-'}
+                </div>
+                <div class="text-xs bg-slate-50 p-3 rounded border border-slate-200">
+                    <strong>วิธีดำเนินการ:</strong> ${w.method || '-'}
+                </div>
+            `;
+        }
+
+        function renderTrackingView() {
+            const active = allWBS.filter(w => w.inActivePlan);
+            document.getElementById('tracking-body').innerHTML = active.map(w => {
+                const idx = allWBS.findIndex(x => x.id === w.id);
+                const pc = getPlanCost(w);
+                const ac = Number(w.actualLaborCost || 0) + Number(w.actualMaterialCost || 0);
+                const cv = pc - ac;
+                const sv = diffDays(w.planEnd, w.actualEnd || new Date().toISOString().split('T')[0]);
+                const svHtml = sv === null ? '-' : sv >= 0 ? `<span class="text-emerald-600 font-bold text-xs">+${sv} วัน</span>` : `<span class="text-rose-600 font-bold text-xs">ช้า ${Math.abs(sv)} วัน</span>`;
+                const cvHtml = cv >= 0 ? `<span class="text-emerald-600 font-bold text-xs">+฿${fmtMoney(cv)}</span>` : `<span class="text-rose-600 font-bold text-xs">-฿${fmtMoney(Math.abs(cv))}</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-4"><div class="font-bold text-xs text-brand-navy">${w.id}</div><div class="font-medium text-xs">${w.name}</div></td>
+                        <td class="py-2.5 px-3 text-center"><input type="number" min="0" max="100" value="${w.planPct || 0}" onchange="updateTrack(${idx}, 'planPct', Number(this.value))" class="w-14 text-center border border-slate-300 rounded px-1 py-0.5 text-xs"></td>
+                        <td class="py-2.5 px-3 text-center"><input type="number" min="0" max="100" value="${w.actualPct || 0}" onchange="updateTrack(${idx}, 'actualPct', Number(this.value))" class="w-16 text-center border border-orange-300 bg-orange-50 rounded px-1 py-0.5 text-xs font-bold"></td>
+                        <td class="py-2.5 px-3 text-center text-xs">
+                            <div class="text-slate-500">${w.planEnd || '-'}</div>
+                            <input type="date" value="${w.actualEnd || ''}" onchange="updateTrack(${idx}, 'actualEnd', this.value)" class="border border-slate-300 rounded px-1 py-0.5 text-xs mt-0.5">
+                        </td>
+                        <td class="py-2.5 px-3 text-center">${svHtml}</td>
+                        <td class="py-2.5 px-3 text-right text-xs font-semibold">฿${fmtMoney(pc)}</td>
+                        <td class="py-2.5 px-3 text-right"><input type="number" value="${w.actualLaborCost || 0}" onchange="updateTrack(${idx}, 'actualLaborCost', Number(this.value))" class="w-24 text-right border border-slate-300 rounded px-1.5 py-0.5 text-xs"></td>
+                        <td class="py-2.5 px-3 text-right"><input type="number" value="${w.actualMaterialCost || 0}" onchange="updateTrack(${idx}, 'actualMaterialCost', Number(this.value))" class="w-24 text-right border border-slate-300 rounded px-1.5 py-0.5 text-xs"></td>
+                        <td class="py-2.5 px-3 text-right">${cvHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateTrack(idx, field, val) {
+            allWBS[idx][field] = val;
+            saveToLocalStorage(false);
+            renderTrackingView();
+            showToast('อัปเดตผลติดตามเรียบร้อย');
+        }
+
+        // ============================================================
+        // 9. EXCEL IMPORT (88 WBS MULTI-SHEET & FLAT) & EXPORT
+        // ============================================================
+        function openImportModal() { document.getElementById('import-modal').classList.remove('hidden'); }
+        function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
+
+        function handleFileSelect(evt) {
+            const file = evt.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                pendingWorkbook = XLSX.read(data, { type: 'array' });
+                const firstRows = XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[pendingWorkbook.SheetNames[0]], { defval: '' });
+                document.getElementById('import-options').classList.remove('hidden');
+                document.getElementById('import-file-summary').textContent = `ไฟล์: ${file.name} | จำนวนชีต: ${pendingWorkbook.SheetNames.length}`;
+                document.getElementById('import-preview').textContent = JSON.stringify(firstRows.slice(0, 3), null, 2);
+                document.getElementById('btn-confirm-import').disabled = false;
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function confirmExcelImport() {
+            if (!pendingWorkbook) return;
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            const autoPush = document.getElementById('import-auto-push-plan').checked;
+            const imported = [];
+
+            const isMulti = mode === 'multisheet' || (mode === 'auto' && pendingWorkbook.SheetNames.length > 1 && !XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[pendingWorkbook.SheetNames[0]])[0]?.WBS_ID);
+
+            if (isMulti) {
+                pendingWorkbook.SheetNames.forEach((sName, idx) => {
+                    const rows = XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[sName], { defval: '' });
+                    const wbsObj = {
+                        id: sName.split(' ')[0] || String(idx + 1).padStart(2, '0'),
+                        inActivePlan: autoPush,
+                        selectedInQueue: !autoPush,
+                        formCodes: ['59', '01', '02', '01', sName.split(' ')[0] || String(idx + 1)],
+                        projectLine: 'งานก่อสร้างอาคารพักอาศัย / รีสอร์ท',
+                        category: 'งานโครงสร้าง',
+                        subCategory: sName,
+                        name: sName,
+                        duration: 7,
+                        planStart: '2026-12-22',
+                        planEnd: '2026-12-29',
+                        actualStart: '', actualEnd: '', planPct: 0, actualPct: 0,
+                        operator: '', method: '',
+                        readiness: { man: true, machine: true, material: true, money: true, method: true },
+                        actualLaborCost: 0, actualMaterialCost: 0,
+                        man: [], machine: [], material: []
+                    };
+                    rows.forEach(r => {
+                        if (r['บุคลากร'] || r.Man) wbsObj.man.push({ role: r['บุคลากร'] || r.Man, qty: Number(r['จำนวน_คน'] || r['จำนวน'] || 1), rate: Number(r['ค่าแรง'] || r.Rate || 0) });
+                        if (r['เครื่องมือ'] || r.Machine) wbsObj.machine.push({ name: r['เครื่องมือ'] || r.Machine, qty: Number(r['จำนวน_เครื่องมือ'] || r['จำนวน'] || 1), unit: r['หน่วย_เครื่องมือ'] || 'ชุด', leadTime: Number(r.LeadTime || 2) });
+                        if (r['วัสดุ'] || r.Material) wbsObj.material.push({ name: r['วัสดุ'] || r.Material, qty: Number(r['จำนวน_วัสดุ'] || r['จำนวน'] || 1), unit: r['หน่วย_วัสดุ'] || r['หน่วย'] || '', price: Number(r['ราคา'] || r.Price || 0), leadTime: Number(r.LeadTime || 3) });
+                    });
+                    if (!wbsObj.man.length && !wbsObj.machine.length && !wbsObj.material.length) {
+                        wbsObj.man.push({ role: 'ช่างประจำหมวด', qty: 1, rate: 450 });
+                    }
+                    imported.push(wbsObj);
+                });
+            } else {
+                const map = {};
+                pendingWorkbook.SheetNames.forEach(sName => {
+                    const rows = XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[sName], { defval: '' });
+                    rows.forEach(r => {
+                        const id = String(r.WBS_ID || r['รหัสWBS'] || r['รหัส'] || '').trim();
+                        if (!id) return;
+                        if (!map[id]) {
+                            map[id] = {
+                                id: id,
+                                inActivePlan: autoPush,
+                                selectedInQueue: !autoPush,
+                                formCodes: ['59', '01', '02', '01', id],
+                                projectLine: r['งานก่อสร้าง'] || 'งานก่อสร้างอาคารพักอาศัย / รีสอร์ท',
+                                category: r['หมวดงาน'] || r['ประเภท'] || 'งานโครงสร้าง',
+                                subCategory: r['ชื่อWBS'] || r['รายการ'] || `WBS ${id}`,
+                                name: r['ชื่อWBS'] || `WBS ${id}`,
+                                duration: Number(r['ระยะเวลา'] || 7),
+                                planStart: r['วันเริ่มแผน'] || '2026-12-22',
+                                planEnd: r['วันจบแผน'] || addDays(r['วันเริ่มแผน'] || '2026-12-22', Number(r['ระยะเวลา'] || 7)),
+                                actualStart: '', actualEnd: '', planPct: 0, actualPct: 0,
+                                operator: r['ผู้ดำเนินการ'] || '', method: r['วิธีดำเนินการ'] || '',
+                                readiness: { man: true, machine: true, material: true, money: true, method: true },
+                                actualLaborCost: 0, actualMaterialCost: 0,
+                                man: [], machine: [], material: []
+                            };
+                        }
+                        const t = String(r['ประเภท5M'] || r.Type || '').toLowerCase();
+                        if (t.includes('man') || t.includes('คน') || t.includes('แรง')) {
+                            map[id].man.push({ role: r['รายการ'] || r.Item || '', qty: Number(r['จำนวน'] || 1), rate: Number(r['ราคา'] || r['ค่าแรง'] || 0) });
+                        } else if (t.includes('machine') || t.includes('เครื่อง')) {
+                            map[id].machine.push({ name: r['รายการ'] || r.Item || '', qty: Number(r['จำนวน'] || 1), unit: r['หน่วย'] || 'ชุด', leadTime: Number(r.LeadTime || 2) });
+                        } else if (r['รายการ'] || r.Item) {
+                            map[id].material.push({ name: r['รายการ'] || r.Item, qty: Number(r['จำนวน'] || 1), unit: r['หน่วย'] || '', price: Number(r['ราคา'] || 0), leadTime: Number(r.LeadTime || 3) });
+                        }
+                    });
+                });
+                imported.push(...Object.values(map));
+            }
+
+            if (imported.length > 0) {
+                allWBS = imported;
+                activeFM21Id = allWBS[0].id;
+                saveToLocalStorage(false);
+                closeImportModal();
+                refreshAll();
+                switchTab(autoPush ? 'dashboard' : 'queue');
+                showToast(`นำเข้า ${imported.length} WBS เรียบร้อยแล้ว`);
+            }
+        }
+
+        function download88WBSTemplate() {
+            const rows = [];
+            for (let i = 1; i <= 88; i++) {
+                const id = String(i).padStart(2, '0');
+                const wName = i === 23 ? 'งานเสา ค.ส.ล.ชั้นล่าง' : `รายการงานมาตรฐานลำดับที่ ${i}`;
+                const cat = i % 3 === 1 ? 'งานโครงสร้าง' : (i % 3 === 2 ? 'งานสถาปัตยกรรม' : 'งานระบบ');
+                rows.push({ WBS_ID: id, 'ชื่อWBS': wName, 'หมวดงาน': cat, 'ระยะเวลา': 7, 'วันเริ่มแผน': '2026-12-22', 'ประเภท5M': 'Man', 'รายการ': 'ช่างไม้ (หัวหน้า)', 'จำนวน': 2, 'หน่วย': 'คน', 'ราคา': 525, LeadTime: 0 });
+                rows.push({ WBS_ID: id, 'ชื่อWBS': wName, 'หมวดงาน': cat, 'ระยะเวลา': 7, 'วันเริ่มแผน': '2026-12-22', 'ประเภท5M': 'Machine', 'รายการ': 'โม่ผสมคอนกรีต', 'จำนวน': 1, 'หน่วย': 'เครื่อง', 'ราคา': 0, LeadTime: 2 });
+                rows.push({ WBS_ID: id, 'ชื่อWBS': wName, 'หมวดงาน': cat, 'ระยะเวลา': 7, 'วันเริ่มแผน': '2026-12-22', 'ประเภท5M': 'Material', 'รายการ': 'คอนกรีตผสมเสร็จ', 'จำนวน': 6, 'หน่วย': 'คิว', 'ราคา': 2550, LeadTime: 3 });
+            }
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '88_WBS_Template');
+            XLSX.writeFile(wb, 'AYB_88_WBS_FM21_Template.xlsx');
+            showToast('ดาวน์โหลดไฟล์ Template 88 WBS เรียบร้อย');
+        }
+
+        function exportAllToExcel() {
+            const rows = [];
+            allWBS.forEach(w => {
+                (w.man || []).forEach(m => rows.push({ WBS_ID: w.id, 'ชื่อWBS': w.name, 'อยู่ในแผนหลัก': w.inActivePlan ? 'ใช่' : 'คิว', 'วันเริ่มแผน': w.planStart, 'วันจบแผน': w.planEnd, 'ประเภท5M': 'Man', 'รายการ': m.role, 'จำนวน': m.qty, 'หน่วย': 'คน', 'ราคา': m.rate, 'รวมเงิน': m.qty * m.rate, LeadTime: 0 }));
+                (w.machine || []).forEach(m => rows.push({ WBS_ID: w.id, 'ชื่อWBS': w.name, 'อยู่ในแผนหลัก': w.inActivePlan ? 'ใช่' : 'คิว', 'วันเริ่มแผน': w.planStart, 'วันจบแผน': w.planEnd, 'ประเภท5M': 'Machine', 'รายการ': m.name, 'จำนวน': m.qty, 'หน่วย': m.unit, 'ราคา': 0, 'รวมเงิน': 0, LeadTime: m.leadTime || 0 }));
+                (w.material || []).forEach(m => rows.push({ WBS_ID: w.id, 'ชื่อWBS': w.name, 'อยู่ในแผนหลัก': w.inActivePlan ? 'ใช่' : 'คิว', 'วันเริ่มแผน': w.planStart, 'วันจบแผน': w.planEnd, 'ประเภท5M': 'Material', 'รายการ': m.name, 'จำนวน': m.qty, 'หน่วย': m.unit, 'ราคา': m.price, 'รวมเงิน': m.qty * m.price, LeadTime: m.leadTime || 0 }));
+            });
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'AYB_FM21_Export');
+            XLSX.writeFile(wb, 'AYB_5M_WBS_Export.xlsx');
+            showToast('ส่งออกไฟล์ Excel เรียบร้อยแล้ว');
+        }
+    </script>
+</body>
+</html>
