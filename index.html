@@ -133,7 +133,7 @@
           AYB 5M WBS Planner &amp; Tracker (FM-21-COR)
         </h1>
         <p class="text-xs text-slate-300">
-          บริษัท อยุธยา สร้างบ้าน จำกัด — วางแผน 5M · ใบสั่งงาน 88 WBS · แนบรูป/PDF วิธีทำ · แจ้งเตือนเตรียมทรัพยากร (เสียง / LINE / Email)
+          บริษัท อยุธยา สร้างบ้าน จำกัด — วางแผน 5M · ใบสั่งงานครบชุดราย WBS · แนบรูป/PDF วิธีทำ · แจ้งเตือนไม่จำกัดผู้รับ (เสียง / LINE / Email)
         </p>
       </div>
 
@@ -289,7 +289,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-base font-bold text-[#0f2942]">รายการงานล่าช้า / ต้องเฝ้าระวัง (Delayed &amp; At-Risk WBS)</h2>
-            <p class="text-xs text-slate-500">คลิกปุ่ม FM-21 หรือ QC เพื่อเปิดใบสั่งงานหรือตรวจคุณภาพของ WBS นั้นทันที</p>
+            <p class="text-xs text-slate-500">คลิกปุ่ม FM-21 เพื่อเปิดใบสั่งงานของ WBS นั้นทันที</p>
           </div>
           <button type="button" onclick="switchTab('recovery')" class="px-3.5 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold transition self-start sm:self-auto">
             ไปที่แผนกู้คืน AYB
@@ -322,7 +322,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-[#0f2942]">ตารางวางแผน 88 WBS &amp; ความพร้อม 5M</h2>
-            <p class="text-xs text-slate-500">ครบทั้ง 88 รายการงานก่อสร้าง แบ่งตามงวดงานที่ 1–10 พร้อมหมวดงานและรายการตรวจสอบ QC</p>
+            <p class="text-xs text-slate-500">ครบทั้งรายการงานก่อสร้าง แบ่งตามงวดงาน พร้อมหมวดงานและรายการตรวจสอบ QC</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="text" id="queue-search" oninput="renderQueueTable()" placeholder="ค้นหารหัส WBS, ชื่องาน, Checklist..." class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm w-full sm:w-64" />
@@ -363,7 +363,7 @@
     <section id="tab-fm21" class="hidden space-y-5">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <label for="fm21-wbs-select" class="text-xs sm:text-sm font-bold text-[#0f2942]">เลือกรหัส WBS (1–88):</label>
+          <label for="fm21-wbs-select" class="text-xs sm:text-sm font-bold text-[#0f2942]">เลือกรหัส WBS:</label>
           <select id="fm21-wbs-select" onchange="selectFM21WBS(this.value)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium max-w-md"></select>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -437,7 +437,7 @@
           <textarea id="fm21-construction-method" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-amber-50/30"></textarea>
         </div>
 
-        <!-- NEW FEATURE: แนบไฟล์รูปแบบและวิธีการก่อสร้าง (JPEG / PNG / PDF) เฉพาะ WBS -->
+        <!-- แนบไฟล์รูปแบบและวิธีการก่อสร้าง (JPEG / PNG / PDF) เฉพาะ WBS -->
         <div class="bg-amber-50/60 border border-amber-300/80 rounded-xl p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -446,7 +446,7 @@
                 <i class="fa-solid fa-file-image text-blue-600"></i>
                 <span>ไฟล์แนบรูปแบบและวิธีการก่อสร้าง (JPEG / PNG / PDF) — เฉพาะ WBS นี้</span>
               </h3>
-              <p class="text-[11px] text-slate-600">รองรับรูปภาพและไฟล์ PDF แยกเก็บตามรหัส WBS อัตโนมัติ (แนะนำไฟล์ไม่เกิน 1.5 MB ต่อรูปเพื่อบันทึกลงเบราว์เซอร์ได้ถาวร)</p>
+              <p class="text-[11px] text-slate-600">รองรับรูปภาพและไฟล์ PDF แยกเก็บตามรหัส WBS อัตโนมัติ</p>
             </div>
             <label class="no-print inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer shadow-sm transition shrink-0">
               <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -507,21 +507,22 @@
       </div>
     </section>
 
-    <!-- TAB 4: WORK ORDER, PROCUREMENT & AUTOMATED ALERTS -->
+    <!-- TAB 4: WORK ORDER SET, PROCUREMENT & UNLIMITED RECIPIENT ALERTS -->
     <section id="tab-workorder" class="hidden space-y-5">
-      <!-- NEW FEATURE: แผงตั้งค่าการแจ้งเตือนการจัดเตรียมทรัพยากรล่วงหน้า (Audio / LINE / Email) -->
+
+      <!-- ระบบแจ้งเตือนผู้เกี่ยวข้องได้มากกว่า 1 คนแบบไม่จำกัด -->
       <div class="bg-gradient-to-br from-[#0f2942] to-[#1e3a5f] text-white rounded-2xl p-5 shadow-md space-y-4 no-print">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-600/60 pb-3">
           <div>
             <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
               <i class="fa-solid fa-bell text-amber-400"></i>
-              <span>ระบบแจ้งเตือนการจัดเตรียมทรัพยากรล่วงหน้าอัตโนมัติ (เสียง / LINE / Email)</span>
+              <span>ระบบแจ้งเตือนการจัดเตรียมทรัพยากรล่วงหน้า (แจ้งเตือนได้ไม่จำกัดจำนวนผู้รับ)</span>
             </h2>
-            <p class="text-xs text-slate-300">ค่าเริ่มต้นตั้งไว้ที่ล่วงหน้า <strong>7 วัน</strong> ปรับจำนวนวันได้ตามต้องการ ระบบจะคำนวณจากวันเริ่มแผนและแจ้งเตือนผู้เกี่ยวข้อง</p>
+            <p class="text-xs text-slate-300">ค่าเริ่มต้นตั้งไว้ที่ล่วงหน้า <strong>7 วัน</strong> ปรับวันได้ · เพิ่มผู้รับได้มากกว่า 1 คนไม่จำกัด · แจ้งเตือนทาง <strong>เสียง / LINE / Email</strong></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="playAlertSound()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold flex items-center gap-1.5">
-              <i class="fa-solid fa-volume-high text-amber-400"></i> ทดสอบเสียงเตือน
+              <i class="fa-solid fa-volume-high text-amber-400"></i> ทดสอบเสียง
             </button>
             <button type="button" onclick="saveAlertSettings()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
               บันทึกการตั้งค่า
@@ -529,17 +530,13 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div>
             <label class="block text-slate-300 font-semibold mb-1">แจ้งเตือนล่วงหน้า (วัน)</label>
             <input type="number" id="alert-days-before" min="1" max="90" value="7" onchange="saveAlertSettings()" class="w-full px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-500 text-white font-bold" />
           </div>
           <div>
-            <label class="block text-slate-300 font-semibold mb-1">อีเมลผู้ที่เกี่ยวข้อง (คั่นด้วย , ได้)</label>
-            <input type="email" id="alert-email-to" placeholder="pm@ayb.co.th, site@ayb.co.th" class="w-full px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-500 text-white" />
-          </div>
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">LINE Webhook URL (Messaging API / Apps Script)</label>
+            <label class="block text-slate-300 font-semibold mb-1">LINE Webhook URL (รับรายชื่อผู้รับทั้งหมดใน Payload)</label>
             <input type="url" id="alert-line-webhook" placeholder="https://script.google.com/..." class="w-full px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-500 text-white" />
           </div>
           <div class="flex flex-col justify-end gap-1.5">
@@ -554,53 +551,80 @@
           </div>
         </div>
 
+        <!-- รายชื่อผู้รับการแจ้งเตือน (ไม่จำกัดจำนวนคน) -->
+        <div class="bg-slate-900/60 border border-slate-600/70 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-amber-300">
+              รายชื่อผู้ที่เกี่ยวข้องรับการแจ้งเตือน (<span id="recipient-count-label">0</span> คน — เพิ่มได้ไม่จำกัด)
+            </div>
+            <button type="button" onclick="addAlertRecipient()" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">
+              + เพิ่มผู้รับการแจ้งเตือน
+            </button>
+          </div>
+          <div id="alert-recipients-list" class="space-y-2"></div>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-600/60">
           <div id="alert-summary-text" class="text-xs text-amber-200 font-semibold">กำลังตรวจสอบรายการครบกำหนดจัดเตรียม...</div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="triggerAutoAlerts(true)" class="px-3.5 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
-              <i class="fa-solid fa-paper-plane"></i> แจ้งเตือนทั้งหมด (เสียง + LINE + Email)
+              <i class="fa-solid fa-paper-plane"></i> แจ้งเตือนทุกคนทันที (เสียง + LINE + Email)
             </button>
             <button type="button" onclick="sendLineAlert()" class="px-3 py-2 rounded-lg bg-[#06C755] hover:bg-[#05b04a] text-white text-xs font-bold flex items-center gap-1.5">
-              <i class="fa-brands fa-line"></i> ส่ง LINE / คัดลอกข้อความ
+              <i class="fa-brands fa-line"></i> ส่ง LINE ถึงทุกคน
             </button>
             <button type="button" onclick="sendEmailAlert()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5">
-              <i class="fa-solid fa-envelope"></i> ส่ง Email
+              <i class="fa-solid fa-envelope"></i> ส่ง Email ถึงทุกคน
             </button>
           </div>
         </div>
       </div>
 
+      <!-- สั่งเป็นชุดตามใบสั่งงานครบชุดในแต่ละ WBS -->
       <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-200 pb-4 no-print">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-[#0f2942]">กำหนดการสั่งซื้อ / เตรียมวัสดุ &amp; เครื่องมือล่วงหน้า (Lead Time Schedule)</h2>
-            <p class="text-xs text-slate-500">รายการที่มีกรอบสีส้มคือรายการที่ถึงกำหนดต้องจัดเตรียมภายในช่วงเวลาแจ้งเตือนที่ตั้งไว้</p>
+            <h2 class="text-base sm:text-lg font-bold text-[#0f2942]">
+              สั่งเตรียมเป็นชุดตามใบสั่งงานครบชุดในแต่ละ WBS (Full WBS Work Order Set)
+            </h2>
+            <p class="text-xs text-slate-500">เลือก WBS เพื่อดูและสั่งเตรียมทรัพยากรทั้งชุด (บุคลากร + เครื่องมือ + วัสดุ + วิธีทำ/QC) พร้อมกันในใบสั่งงานเดียว</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <label for="wo-wbs-select" class="text-xs font-bold text-[#0f2942]">เลือก WBS ออกใบสั่งงาน:</label>
-            <select id="wo-wbs-select" onchange="renderWorkOrderTab()" class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium"></select>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="wo-wbs-select" class="text-xs font-bold text-[#0f2942]">เลือกชุด WBS:</label>
+            <select id="wo-wbs-select" onchange="selectWorkOrderSetWBS(this.value)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-medium max-w-md"></select>
+            <button type="button" onclick="orderFullWbsSet()" class="px-4 py-2 rounded-lg bg-[#0f766e] hover:bg-[#0d625c] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <span>สั่งเตรียมครบชุด WBS นี้</span>
+            </button>
             <button type="button" onclick="window.print()" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold">
-              พิมพ์ใบสั่งงาน
+              พิมพ์ใบสั่งงานชุดนี้
             </button>
           </div>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs sm:text-sm text-left border-collapse">
-            <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
-              <tr>
-                <th class="py-3 px-3">WBS</th>
-                <th class="py-3 px-3">หมวด / รายการ</th>
-                <th class="py-3 px-3 text-center">จำนวน</th>
-                <th class="py-3 px-3 text-center">วันเริ่มแผน</th>
-                <th class="py-3 px-3 text-center">Lead Time</th>
-                <th class="py-3 px-3 text-center">วันที่ต้องสั่ง/เตรียม</th>
-                <th class="py-3 px-3 text-center">สถานะแจ้งเตือน</th>
-                <th class="py-3 px-3 text-center">ลิงก์</th>
-              </tr>
-            </thead>
-            <tbody id="wo-procurement-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
+        <!-- การ์ดใบสั่งงานครบชุดราย WBS -->
+        <div id="wo-complete-set-card" class="print-sheet border-2 border-[#0f2942] rounded-xl p-5 bg-slate-50/40 space-y-4"></div>
+
+        <!-- ตารางกำหนดการสั่งซื้อ / เตรียมวัสดุ & เครื่องมือล่วงหน้า -->
+        <div class="pt-2">
+          <h3 class="text-sm font-bold text-[#0f2942] mb-2">ตารางกำหนดการสั่งซื้อ / เตรียมล่วงหน้าตาม Lead Time (ทุก WBS ในตัวกรอง)</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-3">WBS</th>
+                  <th class="py-3 px-3">หมวด / รายการ</th>
+                  <th class="py-3 px-3 text-center">จำนวน</th>
+                  <th class="py-3 px-3 text-center">วันเริ่มแผน</th>
+                  <th class="py-3 px-3 text-center">Lead Time</th>
+                  <th class="py-3 px-3 text-center">วันที่ต้องสั่ง/เตรียม</th>
+                  <th class="py-3 px-3 text-center">สถานะแจ้งเตือน</th>
+                  <th class="py-3 px-3 text-center">จัดการชุด</th>
+                </tr>
+              </thead>
+              <tbody id="wo-procurement-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -756,7 +780,8 @@
   <script>
     const STORAGE_KEY_WBS = 'ayb_5m_88wbs_state_v1';
     const STORAGE_KEY_QC = 'ayb_5m_qc_state_v1';
-    const STORAGE_KEY_ALERT = 'ayb_5m_alert_settings_v1';
+    const STORAGE_KEY_ALERT = 'ayb_5m_alert_settings_v2';
+    const STORAGE_KEY_WO_SETS = 'ayb_5m_wo_ordered_sets_v1';
 
     const RAW_88_WBS_SPEC = [
       { id: '01', name: 'งานตีผังและสร้างห้องน้ำชั่วคราว', phase: 1, category: 'งานโครงสร้าง', checklist: '1. รายการตรวจสอบช่วงเตรียมงานก่อสร้าง' },
@@ -779,15 +804,26 @@
 
     let wbsList = [];
     let qcList = [];
-    let alertSettings = { daysBefore: 7, emailTo: '', lineWebhook: '', enableSound: true, enableAuto: true };
+    let orderedSets = {};
+    let alertSettings = {
+      daysBefore: 7,
+      lineWebhook: '',
+      enableSound: true,
+      enableAuto: true,
+      recipients: [
+        { name: 'ผู้จัดการโครงการ / PM', email: '', lineId: '', active: true },
+        { name: 'ฝ่ายจัดซื้อ & จัดเตรียม (Procurement)', email: '', lineId: '', active: true }
+      ]
+    };
     let activeFM21Id = '01';
+    let activeWorkOrderWbsId = '01';
     let sCurveChartInstance = null;
     let m5ChartInstance = null;
     let autoSoundPlayedOnce = false;
 
     function buildDefault88WBS() {
       const baseStart = new Date();
-      baseStart.setDate(baseStart.getDate() + 5); // ตั้งค่าตัวอย่างให้ WBS แรกๆ อยู่ภายใน 7 วันเพื่อเห็นแจ้งเตือนทันที
+      baseStart.setDate(baseStart.getDate() + 5);
       return RAW_88_WBS_SPEC.map((spec, idx) => {
         const d = new Date(baseStart.getTime() + idx * 4 * 86400000);
         return {
@@ -798,9 +834,9 @@
           plan: 0, actual: 0,
           readiness: { man: 80, machine: 80, material: 80, method: 80, money: 80 },
           resources: {
-            man: [{ role: 'ช่างประจำหมวดงาน', qty: 0, rate: 500 }],
-            machine: [{ name: 'เครื่องมือช่างประจำหมวดงาน', qty: 0, leadTime: 2 }],
-            material: [{ name: `วัสดุหลัก: ${spec.name}`, qty: 0, unit: 'หน่วย', price: 0 }]
+            man: [{ role: 'ช่างประจำหมวดงาน', qty: 2, rate: 500 }],
+            machine: [{ name: 'เครื่องมือช่างประจำหมวดงาน', qty: 1, leadTime: 2 }],
+            material: [{ name: `วัสดุหลัก: ${spec.name}`, qty: 10, unit: 'หน่วย', price: 100 }]
           }
         };
       });
@@ -821,7 +857,7 @@
       el.textContent = message;
       el.classList.remove('hidden');
       clearTimeout(window.__aybToastTimer);
-      window.__aybToastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+      window.__aybToastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
     }
 
     function escapeHtml(value) {
@@ -845,7 +881,19 @@
 
       try {
         const sa = localStorage.getItem(STORAGE_KEY_ALERT);
-        if (sa) alertSettings = { ...alertSettings, ...JSON.parse(sa) };
+        if (sa) {
+          const parsed = JSON.parse(sa);
+          alertSettings = {
+            ...alertSettings,
+            ...parsed,
+            recipients: Array.isArray(parsed.recipients) ? parsed.recipients : alertSettings.recipients
+          };
+        }
+      } catch (e) {}
+
+      try {
+        const swo = localStorage.getItem(STORAGE_KEY_WO_SETS);
+        if (swo) orderedSets = JSON.parse(swo) || {};
       } catch (e) {}
     }
 
@@ -854,15 +902,18 @@
         localStorage.setItem(STORAGE_KEY_WBS, JSON.stringify(wbsList));
         localStorage.setItem(STORAGE_KEY_QC, JSON.stringify(qcList));
         localStorage.setItem(STORAGE_KEY_ALERT, JSON.stringify(alertSettings));
+        localStorage.setItem(STORAGE_KEY_WO_SETS, JSON.stringify(orderedSets));
       } catch (e) {
-        showToast('คำเตือน: พื้นที่จัดเก็บ localStorage เต็ม (ไฟล์แนบจะแสดงเฉพาะรอบนี้)');
+        showToast('คำเตือน: พื้นที่จัดเก็บ localStorage เต็ม (ข้อมูลยังทำงานได้ในรอบนี้)');
       }
     }
 
     function resetToDefault88WBS() {
       wbsList = buildDefault88WBS();
       qcList = JSON.parse(JSON.stringify(DEFAULT_QC_ITEMS));
+      orderedSets = {};
       activeFM21Id = wbsList[0]?.id || '01';
+      activeWorkOrderWbsId = wbsList[0]?.id || '01';
       saveState();
       populateFM21Selector();
       renderAll();
@@ -908,8 +959,9 @@
     }
 
     function jumpToFM21(wbsId) { activeFM21Id = wbsId; switchTab('fm21'); }
+    function jumpToWorkOrderSet(wbsId) { activeWorkOrderWbsId = wbsId; switchTab('workorder'); }
 
-    // ==================== WBS METHOD ATTACHMENTS (JPEG / PNG / PDF) ====================
+    // ==================== WBS METHOD ATTACHMENTS ====================
     function handleWbsMethodAttachments(event) {
       const files = Array.from(event.target.files || []);
       if (!files.length) return;
@@ -933,7 +985,7 @@
           if (loaded === files.length) {
             saveState();
             renderWbsMethodAttachments(item);
-            showToast(`แนบไฟล์รูปแบบและวิธีการก่อสร้าง ${files.length} ไฟล์ สำหรับ WBS ${item.id} สำเร็จ`);
+            showToast(`แนบไฟล์ ${files.length} ไฟล์ สำหรับ WBS ${item.id} สำเร็จ`);
           }
         };
         reader.readAsDataURL(file);
@@ -955,7 +1007,7 @@
       if (!container) return;
       const list = Array.isArray(item?.methodAttachments) ? item.methodAttachments : [];
       if (!list.length) {
-        container.innerHTML = '<div class="md:col-span-2 lg:col-span-3 text-xs text-slate-500 italic py-2">ยังไม่มีไฟล์แนบรูปภาพ (JPEG/PNG) หรือเอกสาร PDF สำหรับ WBS นี้ — กดปุ่ม "นำเข้ารูปแบบและวิธีการก่อสร้าง (JPEG/PDF)" ด้านบนเพื่อแนบไฟล์</div>';
+        container.innerHTML = '<div class="md:col-span-2 lg:col-span-3 text-xs text-slate-500 italic py-2">ยังไม่มีไฟล์แนบรูปภาพ (JPEG/PNG) หรือเอกสาร PDF สำหรับ WBS นี้</div>';
         return;
       }
       container.innerHTML = list.map((att) => {
@@ -968,7 +1020,7 @@
                 <i class="fa-solid ${isPdf ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-blue-600'} mr-1"></i>
                 ${escapeHtml(att.name)}
               </div>
-              <button type="button" onclick="removeWbsMethodAttachment('${att.id}')" class="no-print text-rose-600 hover:text-rose-800 font-bold text-xs px-1.5" title="ลบไฟล์">✕</button>
+              <button type="button" onclick="removeWbsMethodAttachment('${att.id}')" class="no-print text-rose-600 hover:text-rose-800 font-bold text-xs px-1.5">✕</button>
             </div>
             ${isPdf
               ? `<iframe src="${att.dataUrl}" class="w-full h-40 rounded-lg border border-slate-200 bg-slate-50"></iframe>`
@@ -983,29 +1035,83 @@
       }).join('');
     }
 
-    // ==================== AUTOMATED PREP ALERT SYSTEM (AUDIO / LINE / EMAIL) ====================
+    // ==================== UNLIMITED MULTI-RECIPIENT ALERT SYSTEM ====================
     function loadAlertSettingsToUI() {
       const d = document.getElementById('alert-days-before');
-      const e = document.getElementById('alert-email-to');
       const l = document.getElementById('alert-line-webhook');
       const s = document.getElementById('alert-enable-sound');
       const a = document.getElementById('alert-enable-auto');
       if (d) d.value = alertSettings.daysBefore ?? 7;
-      if (e) e.value = alertSettings.emailTo || '';
       if (l) l.value = alertSettings.lineWebhook || '';
       if (s) s.checked = alertSettings.enableSound !== false;
       if (a) a.checked = alertSettings.enableAuto !== false;
+      renderRecipientsList();
+    }
+
+    function renderRecipientsList() {
+      const list = Array.isArray(alertSettings.recipients) ? alertSettings.recipients : [];
+      const countEl = document.getElementById('recipient-count-label');
+      if (countEl) countEl.textContent = list.length;
+
+      const box = document.getElementById('alert-recipients-list');
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = '<div class="text-xs text-slate-300 py-1">ยังไม่มีผู้รับ — กด "+ เพิ่มผู้รับการแจ้งเตือน" เพื่อเพิ่มได้ไม่จำกัดจำนวนคน</div>';
+        return;
+      }
+
+      box.innerHTML = list.map((r, idx) => `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-800/80 p-2 rounded-lg border border-slate-700 text-xs">
+          <div class="sm:col-span-1 flex items-center justify-center">
+            <input type="checkbox" ${r.active !== false ? 'checked' : ''} onchange="updateRecipientField(${idx}, 'active', this.checked)" class="w-4 h-4 accent-emerald-400" title="เปิด/ปิดรับแจ้งเตือนคนนี้" />
+          </div>
+          <div class="sm:col-span-3">
+            <input type="text" value="${escapeHtml(r.name)}" placeholder="ชื่อ / ตำแหน่ง (เช่น โฟร์แมน A)" oninput="updateRecipientField(${idx}, 'name', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-600 text-white" />
+          </div>
+          <div class="sm:col-span-4">
+            <input type="email" value="${escapeHtml(r.email)}" placeholder="อีเมล (เช่น person@ayb.co.th)" oninput="updateRecipientField(${idx}, 'email', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-600 text-white" />
+          </div>
+          <div class="sm:col-span-3">
+            <input type="text" value="${escapeHtml(r.lineId)}" placeholder="LINE ID / กลุ่ม / หมายเหตุ" oninput="updateRecipientField(${idx}, 'lineId', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-600 text-white" />
+          </div>
+          <div class="sm:col-span-1 text-right">
+            <button type="button" onclick="removeAlertRecipient(${idx})" class="px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600 text-white font-bold" title="ลบผู้รับ">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addAlertRecipient() {
+      if (!Array.isArray(alertSettings.recipients)) alertSettings.recipients = [];
+      alertSettings.recipients.push({ name: '', email: '', lineId: '', active: true });
+      saveState();
+      renderRecipientsList();
+    }
+
+    function updateRecipientField(idx, field, value) {
+      if (!alertSettings.recipients[idx]) return;
+      alertSettings.recipients[idx][field] = value;
+      saveState();
+    }
+
+    function removeAlertRecipient(idx) {
+      alertSettings.recipients.splice(idx, 1);
+      saveState();
+      renderRecipientsList();
+    }
+
+    function getActiveRecipients() {
+      return (alertSettings.recipients || []).filter((r) => r.active !== false);
     }
 
     function saveAlertSettings() {
       alertSettings.daysBefore = parseInt(document.getElementById('alert-days-before')?.value, 10) || 7;
-      alertSettings.emailTo = (document.getElementById('alert-email-to')?.value || '').trim();
       alertSettings.lineWebhook = (document.getElementById('alert-line-webhook')?.value || '').trim();
       alertSettings.enableSound = Boolean(document.getElementById('alert-enable-sound')?.checked);
       alertSettings.enableAuto = Boolean(document.getElementById('alert-enable-auto')?.checked);
       saveState();
       renderWorkOrderTab();
-      showToast(`บันทึกการตั้งค่าแจ้งเตือนล่วงหน้า ${alertSettings.daysBefore} วัน เรียบร้อยแล้ว`);
+      showToast(`บันทึกการตั้งค่าแจ้งเตือนล่วงหน้า ${alertSettings.daysBefore} วัน (ผู้รับ ${getActiveRecipients().length} คน) เรียบร้อยแล้ว`);
     }
 
     function playAlertSound() {
@@ -1026,9 +1132,7 @@
           osc.start(now + idx * 0.14);
           osc.stop(now + idx * 0.14 + 0.38);
         });
-      } catch (e) {
-        console.warn('ไม่สามารถเล่นเสียงเตือนอัตโนมัติได้:', e);
-      }
+      } catch (e) {}
     }
 
     function getDuePreparationItems() {
@@ -1042,16 +1146,11 @@
         const startDt = new Date(startStr);
         if (Number.isNaN(startDt.getTime())) return;
         startDt.setHours(0, 0, 0, 0);
-
         const diffDays = Math.ceil((startDt.getTime() - today.getTime()) / 86400000);
         if (diffDays <= daysAhead) {
           dueList.push({
-            wbs: w.id,
-            name: w.name,
-            phase: w.phase,
-            planStart: startStr,
-            daysRemaining: diffDays,
-            operator: w.operator || '-'
+            wbs: w.id, name: w.name, phase: w.phase,
+            planStart: startStr, daysRemaining: diffDays, operator: w.operator || '-'
           });
         }
       });
@@ -1060,9 +1159,12 @@
 
     function buildAlertMessageText() {
       const due = getDuePreparationItems();
+      const recipients = getActiveRecipients();
+      const recNames = recipients.map((r) => r.name || r.email || r.lineId).filter(Boolean).join(', ');
       const lines = [
         `🔔 แจ้งเตือนเตรียมทรัพยากรล่วงหน้า (AYB 5M — เกณฑ์ ${alertSettings.daysBefore} วัน)`,
-        `พบรายการที่ต้องจัดเตรียมทั้งหมด ${due.length} WBS:`,
+        `ผู้รับ (${recipients.length} คน): ${recNames || 'ไม่ระบุ'}`,
+        `รายการที่ต้องจัดเตรียมทั้งหมด ${due.length} WBS:`,
         ...due.slice(0, 15).map((d) =>
           `• WBS ${d.wbs} (งวด ${d.phase}): ${d.name} | เริ่มแผน ${d.planStart} (${d.daysRemaining < 0 ? `เลยกำหนด ${Math.abs(d.daysRemaining)} วัน` : `อีก ${d.daysRemaining} วัน`})`
         )
@@ -1072,15 +1174,21 @@
 
     async function sendLineAlert() {
       const msg = buildAlertMessageText();
+      const recipients = getActiveRecipients();
       if (alertSettings.lineWebhook) {
         try {
           await fetch(alertSettings.lineWebhook, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             mode: 'no-cors',
-            body: JSON.stringify({ channel: 'line', message: msg, items: getDuePreparationItems() })
+            body: JSON.stringify({
+              channel: 'line',
+              message: msg,
+              recipients,
+              items: getDuePreparationItems()
+            })
           });
-          showToast('ส่งแจ้งเตือนไปยัง LINE Webhook เรียบร้อยแล้ว');
+          showToast(`ส่งแจ้งเตือน LINE ไปยังผู้รับ ${recipients.length} คนเรียบร้อยแล้ว`);
           return;
         } catch (err) {
           showToast('ส่ง LINE Webhook ไม่สำเร็จ กรุณาตรวจสอบ URL');
@@ -1088,7 +1196,7 @@
       }
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(msg);
-        showToast('คัดลอกข้อความแจ้งเตือนแล้ว (วางส่งในกลุ่ม LINE ได้ทันที)');
+        showToast(`คัดลอกข้อความสำหรับผู้รับ ${recipients.length} คนแล้ว (วางส่งในกลุ่ม LINE ได้ทันที)`);
       } else {
         alert(msg);
       }
@@ -1096,11 +1204,13 @@
 
     function sendEmailAlert() {
       const due = getDuePreparationItems();
-      const to = alertSettings.emailTo || '';
+      const recipients = getActiveRecipients();
+      const emails = recipients.map((r) => (r.email || '').trim()).filter(Boolean);
+      const toParam = encodeURIComponent(emails.join(','));
       const subject = encodeURIComponent(`[AYB 5M] แจ้งเตือนจัดเตรียมทรัพยากรล่วงหน้า ${due.length} WBS`);
       const body = encodeURIComponent(buildAlertMessageText());
-      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${subject}&body=${body}`;
-      showToast('เปิดโปรแกรม Email พร้อมรายการแจ้งเตือนเรียบร้อยแล้ว');
+      window.location.href = `mailto:${toParam}?subject=${subject}&body=${body}`;
+      showToast(`เปิดโปรแกรม Email ถึงผู้รับ ${emails.length} รายการเรียบร้อยแล้ว`);
     }
 
     function triggerAutoAlerts(force = false) {
@@ -1118,7 +1228,176 @@
       }
     }
 
-    // ==================== DASHBOARD / QUEUE / FM21 / WORKORDER ====================
+    // ==================== COMPLETE WBS WORK ORDER SET ====================
+    function selectWorkOrderSetWBS(wbsId) {
+      activeWorkOrderWbsId = wbsId;
+      renderCompleteWorkOrderSet();
+    }
+
+    function orderFullWbsSet() {
+      const item = wbsList.find((w) => w.id === activeWorkOrderWbsId) || wbsList[0];
+      if (!item) return;
+      const nowStr = new Date().toLocaleString('th-TH');
+      const { labor, material, total } = calcItemCost(item);
+      orderedSets[item.id] = {
+        orderedAt: nowStr,
+        totalCost: total,
+        manCount: (item.resources?.man || []).length,
+        machineCount: (item.resources?.machine || []).length,
+        materialCount: (item.resources?.material || []).length
+      };
+      saveState();
+      renderCompleteWorkOrderSet();
+      showToast(`สั่งเตรียมครบชุด WBS ${item.id} (${item.name}) เรียบร้อยแล้ว`);
+    }
+
+    function renderCompleteWorkOrderSet() {
+      const card = document.getElementById('wo-complete-set-card');
+      if (!card) return;
+      const item = wbsList.find((w) => w.id === activeWorkOrderWbsId) || wbsList[0];
+      if (!item) {
+        card.innerHTML = '<div class="text-xs text-slate-500">ไม่พบข้อมูล WBS</div>';
+        return;
+      }
+
+      const man = item.resources?.man || [];
+      const machine = item.resources?.machine || [];
+      const material = item.resources?.material || [];
+      const { labor, material: matCost, total } = calcItemCost(item);
+      const orderInfo = orderedSets[item.id];
+
+      card.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-300 pb-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#0f2942] text-white text-xs font-bold">WBS ${escapeHtml(item.id)}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-xs font-semibold">งวดที่ ${escapeHtml(item.phase)} · ${escapeHtml(item.category)}</span>
+              ${orderInfo
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ สั่งเตรียมครบชุดแล้ว (${escapeHtml(orderInfo.orderedAt)})</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">รอสั่งเตรียมครบชุด</span>`
+              }
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-[#0f2942] mt-1">${escapeHtml(item.name)}</h3>
+            <p class="text-xs text-slate-600">เริ่มแผน: <strong>${escapeHtml(item.planStart || '-')}</strong> · ระยะเวลา: <strong>${escapeHtml(item.duration)} วัน</strong> · ผู้รับผิดชอบ: <strong>${escapeHtml(item.operator || '-')}</strong></p>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] text-slate-500">ยอดรวมใบสั่งงานชุดนี้</div>
+            <div class="text-lg font-bold text-orange-600">${total.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+          <!-- ชุดบุคลากร -->
+          <div class="bg-white rounded-xl border border-blue-200 p-3 space-y-2">
+            <div class="font-bold text-blue-900 flex items-center justify-between">
+              <span>1. ชุดบุคลากร (Man)</span>
+              <span class="text-blue-700">${labor.toLocaleString('th-TH')} ฿</span>
+            </div>
+            <ul class="divide-y divide-slate-100">
+              ${man.length ? man.map((m) => `
+                <li class="py-1.5 flex justify-between gap-2">
+                  <span>${escapeHtml(m.role)} × ${Number(m.qty || 0)}</span>
+                  <span class="font-semibold">${((m.qty || 0) * (m.rate || 0)).toLocaleString('th-TH')} ฿</span>
+                </li>
+              `).join('') : '<li class="py-2 text-slate-400">ไม่มีรายการบุคลากร</li>'}
+            </ul>
+          </div>
+
+          <!-- ชุดเครื่องมือเครื่องจักร -->
+          <div class="bg-white rounded-xl border border-purple-200 p-3 space-y-2">
+            <div class="font-bold text-purple-900 flex items-center justify-between">
+              <span>2. ชุดเครื่องมือเครื่องจักร (Machine)</span>
+              <span class="text-purple-700">${machine.length} รายการ</span>
+            </div>
+            <ul class="divide-y divide-slate-100">
+              ${machine.length ? machine.map((mc) => {
+                const lt = Number(mc.leadTime ?? 2);
+                return `
+                  <li class="py-1.5 flex justify-between gap-2">
+                    <span>${escapeHtml(mc.name)} × ${Number(mc.qty || 0)}</span>
+                    <span class="text-amber-700 font-semibold">เตรียม ${addDaysIso(item.planStart, -lt)}</span>
+                  </li>
+                `;
+              }).join('') : '<li class="py-2 text-slate-400">ไม่มีรายการเครื่องมือ</li>'}
+            </ul>
+          </div>
+
+          <!-- ชุดวัสดุ -->
+          <div class="bg-white rounded-xl border border-teal-200 p-3 space-y-2">
+            <div class="font-bold text-teal-900 flex items-center justify-between">
+              <span>3. ชุดวัสดุ (Material)</span>
+              <span class="text-teal-700">${matCost.toLocaleString('th-TH')} ฿</span>
+            </div>
+            <ul class="divide-y divide-slate-100">
+              ${material.length ? material.map((mt) => `
+                <li class="py-1.5 flex justify-between gap-2">
+                  <span>${escapeHtml(mt.name)} (${Number(mt.qty || 0)} ${escapeHtml(mt.unit || '')})</span>
+                  <span class="font-semibold">${((mt.qty || 0) * (mt.price || 0)).toLocaleString('th-TH')} ฿</span>
+                </li>
+              `).join('') : '<li class="py-2 text-slate-400">ไม่มีรายการวัสดุ</li>'}
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-[#0f2942]">QC Checklist &amp; วิธีทำ:</span>
+            <span class="text-slate-700">${escapeHtml(item.checklist || '-')}</span>
+            ${item.constructionMethod ? `<div class="text-slate-600 mt-1">${escapeHtml(item.constructionMethod)}</div>` : ''}
+          </div>
+          <button type="button" onclick="jumpToFM21('${escapeHtml(item.id)}')" class="no-print px-3 py-1.5 rounded-lg bg-[#0f2942] text-white font-semibold shrink-0">
+            แก้ไขใน FM-21 / แนบไฟล์
+          </button>
+        </div>
+      `;
+    }
+
+    function renderWorkOrderTab() {
+      const rows = getFilteredWBS();
+      const woSelect = document.getElementById('wo-wbs-select');
+      if (woSelect) {
+        if (!wbsList.some((w) => w.id === activeWorkOrderWbsId) && wbsList[0]) {
+          activeWorkOrderWbsId = wbsList[0].id;
+        }
+        woSelect.innerHTML = wbsList.map((w) => `<option value="${escapeHtml(w.id)}" ${w.id === activeWorkOrderWbsId ? 'selected' : ''}>WBS ${escapeHtml(w.id)} (งวด ${escapeHtml(w.phase)}) — ${escapeHtml(w.name)}</option>`).join('');
+      }
+      renderCompleteWorkOrderSet();
+
+      const dueItems = getDuePreparationItems();
+      const dueIds = new Set(dueItems.map((d) => d.wbs));
+      const alertBadge = document.getElementById('prep-alert-badge');
+      if (alertBadge) {
+        alertBadge.textContent = dueItems.length;
+        alertBadge.classList.toggle('hidden', dueItems.length === 0);
+      }
+      const summaryText = document.getElementById('alert-summary-text');
+      if (summaryText) {
+        summaryText.textContent = dueItems.length
+          ? `พบ ${dueItems.length} WBS ที่ต้องจัดเตรียมทรัพยากรภายใน ${alertSettings.daysBefore} วัน · ผู้รับ ${getActiveRecipients().length} คน`
+          : `ไม่มีรายการเร่งด่วนภายใน ${alertSettings.daysBefore} วันข้างหน้า · ผู้รับ ${getActiveRecipients().length} คน`;
+      }
+
+      const procRows = [];
+      rows.forEach((w) => {
+        const isDue = dueIds.has(w.id);
+        (w.resources?.material || []).forEach((mt) => procRows.push({ wbs: w.id, label: `วัสดุ: ${mt.name}`, qty: `${mt.qty ?? 0} ${mt.unit || ''}`, planStart: w.planStart || '-', leadTime: '3 วัน', orderDate: addDaysIso(w.planStart, -3), isDue }));
+        (w.resources?.machine || []).forEach((mc) => procRows.push({ wbs: w.id, label: `เครื่องมือ: ${mc.name}`, qty: `${mc.qty ?? 0} หน่วย`, planStart: w.planStart || '-', leadTime: `${mc.leadTime ?? 2} วัน`, orderDate: addDaysIso(w.planStart, -(mc.leadTime ?? 2)), isDue }));
+      });
+      const tbody = document.getElementById('wo-procurement-tbody');
+      if (tbody) tbody.innerHTML = procRows.slice(0, 80).map((r) => `
+        <tr class="${r.isDue ? 'bg-amber-50/70' : ''}">
+          <td class="py-2 px-3 font-bold">${escapeHtml(r.wbs)}</td>
+          <td class="py-2 px-3">${escapeHtml(r.label)}</td>
+          <td class="py-2 px-3 text-center">${escapeHtml(r.qty)}</td>
+          <td class="py-2 px-3 text-center">${escapeHtml(r.planStart)}</td>
+          <td class="py-2 px-3 text-center">${r.leadTime}</td>
+          <td class="py-2 px-3 text-center font-bold text-orange-600">${r.orderDate}</td>
+          <td class="py-2 px-3 text-center">${r.isDue ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">ถึงกำหนดเตรียม</span>` : `<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-600">ปกติ</span>`}</td>
+          <td class="py-2 px-3 text-center"><button onclick="jumpToWorkOrderSet('${escapeHtml(r.wbs)}')" class="px-2 py-0.5 rounded bg-[#0f766e] text-white text-xs font-semibold">เปิดชุด WBS</button></td>
+        </tr>`).join('') || '<tr><td colspan="8" class="py-6 text-center text-slate-400">ไม่มีรายการจัดเตรียม</td></tr>';
+    }
+
+    // ==================== DASHBOARD / QUEUE / FM21 / QC / RECOVERY ====================
     function renderDashboard() {
       const rows = getFilteredWBS();
       const count = rows.length || 1;
@@ -1323,9 +1602,9 @@
     function addFM21Row(group) {
       const item = wbsList.find((w) => w.id === activeFM21Id);
       if (!item) return;
-      if (group === 'man') item.resources.man.push({ role: 'ช่างเพิ่ม', qty: 0, rate: 500 });
-      if (group === 'machine') item.resources.machine.push({ name: 'เครื่องมือเพิ่ม', qty: 0, leadTime: 1 });
-      if (group === 'material') item.resources.material.push({ name: 'วัสดุเพิ่ม', qty: 0, unit: 'หน่วย', price: 0 });
+      if (group === 'man') item.resources.man.push({ role: 'ช่างเพิ่ม', qty: 1, rate: 500 });
+      if (group === 'machine') item.resources.machine.push({ name: 'เครื่องมือเพิ่ม', qty: 1, leadTime: 2 });
+      if (group === 'material') item.resources.material.push({ name: 'วัสดุเพิ่ม', qty: 1, unit: 'หน่วย', price: 0 });
       renderFM21CombinedRows(item); recalcFM21Totals();
     }
     function removeFM21RowAt(idx) {
@@ -1363,49 +1642,6 @@
       const b = new Date(isoStr || '2026-12-22');
       if (Number.isNaN(b.getTime())) return '-';
       return new Date(b.getTime() + delta * 86400000).toISOString().slice(0, 10);
-    }
-
-    function renderWorkOrderTab() {
-      const rows = getFilteredWBS();
-      const woSelect = document.getElementById('wo-wbs-select');
-      if (woSelect) {
-        const cur = woSelect.value || activeFM21Id;
-        woSelect.innerHTML = wbsList.map((w) => `<option value="${escapeHtml(w.id)}" ${w.id === cur ? 'selected' : ''}>WBS ${escapeHtml(w.id)} — ${escapeHtml(w.name)}</option>`).join('');
-      }
-
-      const dueItems = getDuePreparationItems();
-      const dueIds = new Set(dueItems.map((d) => d.wbs));
-      const alertBadge = document.getElementById('prep-alert-badge');
-      if (alertBadge) {
-        alertBadge.textContent = dueItems.length;
-        alertBadge.classList.toggle('hidden', dueItems.length === 0);
-      }
-      const summaryText = document.getElementById('alert-summary-text');
-      if (summaryText) {
-        summaryText.textContent = dueItems.length
-          ? `พบ ${dueItems.length} WBS ที่ต้องจัดเตรียมทรัพยากรภายใน ${alertSettings.daysBefore} วัน (พร้อมส่งแจ้งเตือนเสียง/LINE/Email)`
-          : `ไม่มีรายการเร่งด่วนภายใน ${alertSettings.daysBefore} วันข้างหน้า`;
-      }
-
-      const today = new Date(); today.setHours(0,0,0,0);
-      const procRows = [];
-      rows.forEach((w) => {
-        const isDue = dueIds.has(w.id);
-        (w.resources?.material || []).forEach((mt) => procRows.push({ wbs: w.id, label: `วัสดุ: ${mt.name}`, qty: `${mt.qty ?? 0} ${mt.unit || ''}`, planStart: w.planStart || '-', leadTime: '3 วัน', orderDate: addDaysIso(w.planStart, -3), isDue }));
-        (w.resources?.machine || []).forEach((mc) => procRows.push({ wbs: w.id, label: `เครื่องมือ: ${mc.name}`, qty: `${mc.qty ?? 0} หน่วย`, planStart: w.planStart || '-', leadTime: `${mc.leadTime ?? 2} วัน`, orderDate: addDaysIso(w.planStart, -(mc.leadTime ?? 2)), isDue }));
-      });
-      const tbody = document.getElementById('wo-procurement-tbody');
-      if (tbody) tbody.innerHTML = procRows.slice(0, 80).map((r) => `
-        <tr class="${r.isDue ? 'bg-amber-50/70' : ''}">
-          <td class="py-2 px-3 font-bold">${escapeHtml(r.wbs)}</td>
-          <td class="py-2 px-3">${escapeHtml(r.label)}</td>
-          <td class="py-2 px-3 text-center">${escapeHtml(r.qty)}</td>
-          <td class="py-2 px-3 text-center">${escapeHtml(r.planStart)}</td>
-          <td class="py-2 px-3 text-center">${r.leadTime}</td>
-          <td class="py-2 px-3 text-center font-bold text-orange-600">${r.orderDate}</td>
-          <td class="py-2 px-3 text-center">${r.isDue ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">ถึงกำหนดเตรียม</span>` : `<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-600">ปกติ</span>`}</td>
-          <td class="py-2 px-3 text-center"><button onclick="jumpToFM21('${escapeHtml(r.wbs)}')" class="px-2 py-0.5 rounded bg-[#0f2942] text-white text-xs">FM-21</button></td>
-        </tr>`).join('') || '<tr><td colspan="8" class="py-6 text-center text-slate-400">ไม่มีรายการจัดเตรียม</td></tr>';
     }
 
     function renderQCTable() {
@@ -1542,6 +1778,7 @@
           if (orgRes && (orgRes.countWbs > 0 || orgRes.countMan > 0 || orgRes.countMach > 0 || orgRes.countMat > 0)) {
             wbsList.sort((a, b) => Number(a.id) - Number(b.id));
             activeFM21Id = wbsList[0]?.id || '01';
+            activeWorkOrderWbsId = wbsList[0]?.id || '01';
             saveState(); populateFM21Selector(); renderAll();
             const msg = `นำเข้าสำเร็จ: WBS ${orgRes.countWbs} · บุคลากร ${orgRes.countMan} · เครื่องมือ ${orgRes.countMach} · วัสดุ ${orgRes.countMat}`;
             appendImportLog(msg); showToast(msg); return;
